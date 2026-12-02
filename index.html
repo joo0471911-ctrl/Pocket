@@ -1,680 +1,123 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>হিসাব-নিকাশ</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<title>Hisab check</title>
 <style>
-:root{--paper:#F3F5F4;--ink:#14213D;--muted:#4F5A6E;--rule:#D3DAD7;--owe:#A33A18;--get:#2A6A4B;--field:#FFFFFF;--focus:#1D4ED8}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.7 "Hind Siliguri",system-ui,sans-serif}
-.wrap{max-width:720px;margin:0 auto;padding:24px 20px 64px}
-h1,h2{font-family:"Noto Serif Bengali",Georgia,serif;font-weight:700;line-height:1.3;margin:0}
-h1{font-size:30px}
-h2{font-size:20px;margin:36px 0 10px}
-.muted{color:var(--muted);margin:0}
-.sm{font-size:14px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
-.hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tabs{display:flex;gap:24px;border-bottom:1px solid var(--rule);margin-bottom:8px}
-.tabs button{background:none;border:0;padding:12px 0;font:inherit;font-size:17px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
-.ledger{border-top:1px solid var(--rule)}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
-.row.link{width:100%;background:none;border:0;border-bottom:1px solid var(--rule);font:inherit;color:inherit;text-align:start;cursor:pointer;padding:12px 0}
-.row.block{flex-direction:column;align-items:stretch}
-.amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.get{color:var(--get)}
-.owe{color:var(--owe)}
-.stack{display:grid;gap:14px;max-width:520px}
-.fields{display:flex;gap:14px;flex-wrap:wrap}
-.fields label{flex:1 1 180px}
-label{display:grid;gap:6px;font-weight:500}
-.check{display:flex;align-items:center;gap:6px;font-weight:400}
-input,select{font:inherit;padding:9px 10px;border:1px solid #7C8784;border-radius:2px;background:var(--field);color:var(--ink);min-width:0;min-height:44px}
-input[type=checkbox]{min-height:0;width:20px;height:20px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 16px}
-legend{font-weight:500;margin-bottom:6px}
-button{font:inherit;cursor:pointer;border-radius:2px;padding:9px 16px;min-height:44px}
-.primary{background:var(--ink);color:#fff;border:1px solid var(--ink);justify-self:start}
-.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-.sm-btn{padding:4px 12px;font-size:14px}
-.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-.inline input{width:150px}
-.notice{border-inline-start:3px solid var(--owe);padding:4px 0 4px 12px;margin:0 0 6px}
-.meta{display:flex;flex-wrap:wrap;gap:4px 18px}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
-.code{font-family:ui-monospace,Menlo,monospace;background:#E6EBE9;padding:2px 8px;border-radius:2px;user-select:all}
-.status{min-height:1.7em;margin:8px 0 0}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{font:16px/1.6 system-ui,sans-serif;margin:0;padding:20px;background:#f3f5f4;color:#14213d;max-width:680px}
+h1{font-size:22px;margin:0 0 4px}
+.row{padding:10px 12px;margin:8px 0;border-left:5px solid #999;background:#fff;word-break:break-word}
+.ok{border-color:#2a6a4b}.bad{border-color:#a33a18}.wait{border-color:#c9a227}
+b{display:block}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+button,input{font:inherit;padding:10px 12px;margin:6px 0;min-height:44px}
+input{width:100%;box-sizing:border-box;border:1px solid #7c8784}
+button{background:#14213d;color:#fff;border:0;border-radius:3px}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<h1>Hisab connection check</h1>
+<p>Page version: <b style="display:inline">check-v1</b></p>
+<div id="out"></div>
+
+<h2 style="font-size:18px;margin-top:24px">Test email sending</h2>
+<p>Enter your email and press the button. The result shows exactly what Supabase answers.</p>
+<input id="em" type="email" placeholder="you@gmail.com" autocomplete="email">
+<button id="send">Send test email</button>
+<div id="mailout"></div>
+
 <script src="config.js" onerror="void 0"></script>
 <script>
-/* ---------- strings ---------- */
-const STR = {
-  bn: {
-    app:'হিসাব-নিকাশ', tagline:'বন্ধু, রুমমেট ও পরিবারের খরচ আর ধারের হিসাব', langBtn:'English',
-    groups:'গ্রুপ', loans:'ব্যক্তিগত ধার', newGroup:'নতুন গ্রুপ', gName:'গ্রুপের নাম',
-    gMembers:'সদস্যদের নাম (কমা দিয়ে আলাদা করুন)', gMembersCloud:'সদস্যদের নাম (কমা দিয়ে আলাদা করুন, প্রথম নামটি আপনার)', create:'তৈরি করুন',
-    noGroups:'এখনও কোনো গ্রুপ নেই। নিচে একটি গ্রুপ তৈরি করুন।',
-    members:'জন', back:'সব গ্রুপে ফিরুন', delGroup:'গ্রুপ মুছুন', confirmGroup:'এই গ্রুপ ও সব খরচ মুছে ফেলতে চান?',
-    balances:'হিসাব', gets:'পাবেন', owes:'দেবেন', even:'মিটে গেছে',
-    settle:'কে কাকে কত দেবেন', paid:'পরিশোধ হয়েছে', noSettle:'সবার হিসাব মিটে আছে।',
-    payLine:(f,t)=>`${f} দেবেন ${t}-কে`,
-    expenses:'খরচ', noExp:'এখনও কোনো খরচ যোগ হয়নি। নিচের ফর্মে প্রথম খরচটি লিখুন।', paidBy:'দিয়েছেন', sharedAmong:'জনের ভাগ',
-    addExpense:'নতুন খরচ', desc:'কিসের খরচ', amount:'টাকা', payer:'কে টাকা দিয়েছেন', sharedBy:'কারা ভাগ নেবেন',
-    add:'যোগ করুন', delete:'মুছুন',
-    newLoan:'নতুন ধার', lender:'ধার দিয়েছেন', borrower:'ধার নিয়েছেন', due:'ফেরতের তারিখ', note:'নোট (ঐচ্ছিক)',
-    addLoan:'ধার যোগ করুন', remaining:'বাকি', overdue:'মেয়াদ পার হয়েছে', soon:'৩ দিনের মধ্যে ফেরত',
-    noLoans:'কোনো ধারের রেকর্ড নেই।', payAmt:'কত টাকা ফেরত', payBtn:'ফেরত নিন', settledBtn:'সব মিটে গেছে',
-    dueNone:'তারিখ নেই', reminders:'মনে করিয়ে দেওয়া', viewOnly:'শুধু দেখা যাবে',
-    notifyOn:'নোটিফিকেশন চালু করুন', notifyEnabled:'নোটিফিকেশন চালু আছে। পেজটি খোলা থাকলে ফেরতের আগে মনে করিয়ে দেবে।', notifyDenied:'ব্রাউজারে নোটিফিকেশন বন্ধ করা আছে। ব্রাউজারের সেটিংস থেকে অনুমতি দিন।', notifyUnsupported:'এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।',
-    receipt:'রসিদের ছবি (ঐচ্ছিক)', viewReceipt:'রসিদ দেখুন', hideReceipt:'রসিদ লুকান', errPhoto:'ছবিটি পড়া যায়নি। অন্য ছবি দিন।', storageFull:'ব্রাউজারে জায়গা শেষ। কিছু রসিদের ছবি বা পুরোনো খরচ মুছুন।',
-    backup:'ব্যাকআপ', exportBtn:'ডেটা ডাউনলোড করুন', importBtn:'ব্যাকআপ থেকে ফিরিয়ে আনুন', backupNote:'এই ডেটা শুধু এই ব্রাউজারে থাকে। ডিভাইস বদলালে ডাউনলোড করা ফাইল দিয়ে ফিরিয়ে আনুন।', confirmImport:'বর্তমান সব ডেটা ব্যাকআপ ফাইলের ডেটা দিয়ে বদলে যাবে। চালিয়ে যাবেন?', errImport:'ফাইলটি সঠিক ব্যাকআপ নয়।',
-    errGroup:'গ্রুপের নাম ও অন্তত দুইজন সদস্য দিন।', errExp:'বিবরণ, টাকা ও অন্তত একজন ভাগীদার দিন।', errLoan:'ধার দাতা, গ্রহীতা ও টাকার পরিমাণ দিন।',
-    errPay:'সঠিক টাকার পরিমাণ লিখুন।', confirmExp:'এই খরচ মুছে ফেলতে চান?', confirmLoan:'এই ধারের রেকর্ড মুছে ফেলতে চান?',
-    loading:'লোড হচ্ছে…', errNet:'সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
-    loginTitle:'লগইন', emailLabel:'ইমেইল', sendCode:'কোড পাঠান', codeLabel:'ইমেইলে পাঠানো কোড', verify:'লগইন করুন',
-    codeSent:e=>`${e} ঠিকানায় ইমেইল পাঠানো হয়েছে। ইমেইলের লিংকে চাপ দিন, অথবা ইমেইলে কোড থাকলে সেটি নিচে লিখুন।`, errCode:'কোডটি মেলেনি বা মেয়াদ শেষ। নতুন কোড পাঠান।', errEmail:'সঠিক ইমেইল লিখুন।',
-    loginNote:'লগইন করলে আপনার গ্রুপ ও ধার সব ডিভাইসে পাবেন।', signedIn:e=>`${e} হিসেবে লগইন`, logout:'লগআউট',
-    addMember:'নতুন সদস্য', memberName:'সদস্যের নাম', membersTitle:'সদস্য', inviteCode:'আমন্ত্রণ কোড', inApp:'অ্যাপে আছেন',
-    inviteHelp:'যিনি অ্যাপে এখনও নেই, তাকে তার নামের পাশের কোডটি দিন। তিনি লগইন করে "কোড দিয়ে যোগ দিন" থেকে কোডটি লিখলে গ্রুপে ঢুকবেন।',
-    joinTitle:'কোড দিয়ে যোগ দিন', joinCode:'আমন্ত্রণ কোড', joinBtn:'যোগ দিন', errJoin:'কোডটি সঠিক নয়, বা আগেই ব্যবহার হয়েছে।',
-    uploadLocal:'এই ব্রাউজারের পুরোনো ডেটা ক্লাউডে তুলুন', uploadDone:'পুরোনো ডেটা ক্লাউডে তোলা হয়েছে।', uploadNote:'প্রতিটি গ্রুপের প্রথম সদস্য আপনি হবেন।', confirmUpload:'এই ব্রাউজারের সব গ্রুপ ও ধার ক্লাউডে তোলা হবে। চালিয়ে যাবেন?'
-  },
-  en: {
-    app:'Hisab-Nikash', tagline:'Shared expenses and personal loans for friends, roommates and family', langBtn:'বাংলা',
-    groups:'Groups', loans:'Personal loans', newGroup:'New group', gName:'Group name',
-    gMembers:'Member names (separate with commas)', gMembersCloud:'Member names (separate with commas, the first is you)', create:'Create',
-    noGroups:'No groups yet. Create one below.',
-    members:'people', back:'Back to all groups', delGroup:'Delete group', confirmGroup:'Delete this group and all its expenses?',
-    balances:'Balances', gets:'gets back', owes:'owes', even:'settled',
-    settle:'Who pays whom', paid:'Mark paid', noSettle:'Everyone is settled up.',
-    payLine:(f,t)=>`${f} pays ${t}`,
-    expenses:'Expenses', noExp:'No expenses yet. Add the first one in the form below.', paidBy:'paid by', sharedAmong:'people share',
-    addExpense:'Add expense', desc:'What for', amount:'Amount', payer:'Who paid', sharedBy:'Who shares it',
-    add:'Add', delete:'Delete',
-    newLoan:'New loan', lender:'Lent by', borrower:'Borrowed by', due:'Due date', note:'Note (optional)',
-    addLoan:'Add loan', remaining:'Remaining', overdue:'Past due', soon:'Due within 3 days',
-    noLoans:'No loan records.', payAmt:'Amount repaid', payBtn:'Record repayment', settledBtn:'Fully repaid',
-    dueNone:'No date', reminders:'Reminders', viewOnly:'View only',
-    notifyOn:'Turn on notifications', notifyEnabled:'Notifications are on. Reminders appear while this page is open.', notifyDenied:'Notifications are blocked. Allow them in your browser settings.', notifyUnsupported:'This browser does not support notifications.',
-    receipt:'Receipt photo (optional)', viewReceipt:'View receipt', hideReceipt:'Hide receipt', errPhoto:'Could not read that image. Try another one.', storageFull:'Browser storage is full. Delete some receipt photos or old expenses.',
-    backup:'Backup', exportBtn:'Download data', importBtn:'Restore from backup', backupNote:'This data lives only in this browser. Use the downloaded file to move it to another device.', confirmImport:'This replaces all current data with the backup file. Continue?', errImport:'That file is not a valid backup.',
-    errGroup:'Enter a group name and at least two members.', errExp:'Enter a description, an amount and at least one person sharing it.', errLoan:'Enter lender, borrower and amount.',
-    errPay:'Enter a valid amount.', confirmExp:'Delete this expense?', confirmLoan:'Delete this loan record?',
-    loading:'Loading…', errNet:'Connection problem. Check your internet and try again.',
-    loginTitle:'Log in', emailLabel:'Email', sendCode:'Send code', codeLabel:'Code sent to your email', verify:'Log in',
-    codeSent:e=>`An email was sent to ${e}. Tap the link in it, or enter the code below if the email has one.`, errCode:'That code did not match or has expired. Send a new code.', errEmail:'Enter a valid email.',
-    loginNote:'Log in to see your groups and loans on every device.', signedIn:e=>`Logged in as ${e}`, logout:'Log out',
-    addMember:'Add member', memberName:'Member name', membersTitle:'Members', inviteCode:'Invite code', inApp:'In the app',
-    inviteHelp:'For someone not in the app yet, give them the code next to their name. They log in, choose "Join with a code" and enter it.',
-    joinTitle:'Join with a code', joinCode:'Invite code', joinBtn:'Join', errJoin:'That code is wrong or was already used.',
-    uploadLocal:'Upload this browser\'s old data to the cloud', uploadDone:'Old data was uploaded to the cloud.', uploadNote:'You become the first member of each group.', confirmUpload:'All groups and loans in this browser will be uploaded. Continue?'
-  }
-};
-
-/* ---------- helpers ---------- */
-const CFG = window.HISAB_CONFIG || {};
-const CLOUD = !!(CFG.supabaseUrl && CFG.supabaseKey);
-const KEY = 'hisab-nikash-v1';
-const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }));
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const round = n => Math.round(n*100)/100;
-const splitNames = s => [...new Set(s.split(/[,،]/).map(x => x.trim()).filter(Boolean))];
-const locale = () => S.lang === 'bn' ? 'bn-BD' : 'en-US';
-const money = n => '৳ ' + Number(n).toLocaleString(locale(), {maximumFractionDigits:2});
-const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString(locale(), {dateStyle:'medium'});
-const T = () => STR[S.lang];
-const dayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
-const daysUntil = due => (new Date(due + 'T00:00:00') - dayStart()) / 864e5;
-const isoToday = () => { const d = dayStart(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-
-/* ---------- state (S = local data + UI prefs; CD = cloud data) ---------- */
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ try { alert(T().storageFull); } catch(_){} } }
-
-let S = Object.assign({lang:'bn', view:'groups', groupId:null, openPhoto:null, notified:{}, groups:[], loans:[]}, load() || {});
-
-/* v1 stored members as plain names; v2 uses member ids so names can repeat and people can log in. */
-function migrate(s){
-  s.groups.forEach(g => {
-    g.payments = g.payments || []; g.expenses = g.expenses || [];
-    if (g.members.length && typeof g.members[0] === 'string') {
-      const idOf = {};
-      g.members = g.members.map(n => { const m = {id: uuid(), name: n, mine: false, invite: null}; idOf[n] = m.id; return m; });
-      g.expenses.forEach(e => { e.payer = idOf[e.payer]; e.shares = e.shares.map(n => idOf[n]).filter(Boolean); });
-      g.payments.forEach(p => { p.from = idOf[p.from]; p.to = idOf[p.to]; });
-    }
-    g.mine = true;
-  });
-  s.loans.forEach(l => { l.mine = true; });
-}
-migrate(S);
-
-let CD = {groups: [], loans: []};          // cloud data
-let DATA = CLOUD ? CD : S;                 // what the UI shows
-let sb = null, USER = null, AUTH = {step: 'email', email: ''}, BUSY = false, STATUS = '';
-
-/* ---------- money logic ---------- */
-function balances(g){
-  const b = {};
-  g.members.forEach(m => b[m.id] = 0);
-  g.expenses.forEach(e => {
-    b[e.payer] += e.amount;
-    const share = e.amount / e.shares.length;
-    e.shares.forEach(id => b[id] -= share);
-  });
-  g.payments.forEach(p => { b[p.from] += p.amount; b[p.to] -= p.amount; });
-  return b;
-}
-function settlements(b){
-  const debtors = [], creditors = [];
-  Object.keys(b).forEach(m => {
-    const v = round(b[m]);
-    if (v < -0.005) debtors.push({m, v:-v});
-    else if (v > 0.005) creditors.push({m, v});
-  });
-  const out = [];
-  let i = 0, j = 0;
-  while (i < debtors.length && j < creditors.length) {
-    const x = round(Math.min(debtors[i].v, creditors[j].v));
-    out.push({from:debtors[i].m, to:creditors[j].m, amount:x});
-    debtors[i].v -= x; creditors[j].v -= x;
-    if (debtors[i].v < 0.005) i++;
-    if (creditors[j].v < 0.005) j++;
-  }
-  return out;
-}
-
-/* ---------- images ---------- */
-function compress(file, asBlob){
-  return new Promise((res, rej) => {
-    const img = new Image(), u = URL.createObjectURL(file);
-    img.onload = () => {
-      const r = Math.min(1, 800 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(u);
-      if (asBlob) c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', 0.6);
-      else res(c.toDataURL('image/jpeg', 0.6));
-    };
-    img.onerror = () => { URL.revokeObjectURL(u); rej(); };
-    img.src = u;
-  });
-}
-const dataUrlToBlob = url => fetch(url).then(r => r.blob());
-
-/* ---------- local backend ---------- */
-const localApi = {
-  async load(){},
-  async createGroup(name, names){
-    const g = {id: uuid(), name, members: names.map(n => ({id: uuid(), name: n, mine: false, invite: null})), expenses: [], payments: [], mine: true};
-    S.groups.push(g); save(); return g.id;
-  },
-  async deleteGroup(id){ S.groups = S.groups.filter(g => g.id !== id); save(); },
-  async addMember(gid, name){ const g = S.groups.find(x => x.id === gid); g.members.push({id: uuid(), name, mine: false, invite: null}); save(); },
-  async addExpense(gid, e){
-    const g = S.groups.find(x => x.id === gid);
-    const exp = {id: uuid(), desc: e.desc, amount: e.amount, payer: e.payer, shares: e.shares};
-    if (e.file) exp.photo = await compress(e.file, false);
-    g.expenses.push(exp); save();
-  },
-  async deleteExpense(gid, id){ const g = S.groups.find(x => x.id === gid); g.expenses = g.expenses.filter(x => x.id !== id); save(); },
-  async addPayment(gid, from, to, amount){ S.groups.find(x => x.id === gid).payments.push({id: uuid(), from, to, amount}); save(); },
-  async addLoan(l){ S.loans.push({id: uuid(), lender: l.lender, borrower: l.borrower, amount: l.amount, paid: 0, due: l.due, note: l.note, mine: true}); save(); },
-  async repay(id, amt){ const l = S.loans.find(x => x.id === id); l.paid = Math.min(l.amount, round(l.paid + amt)); save(); },
-  async settleLoan(id){ const l = S.loans.find(x => x.id === id); l.paid = l.amount; save(); },
-  async deleteLoan(id){ S.loans = S.loans.filter(x => x.id !== id); save(); },
-  async photo(gid, e){ return e.photo; }
-};
-
-/* ---------- cloud backend (Supabase) ---------- */
-const q = async p => { const {data, error} = await p; if (error) throw error; return data; };
-const photoCache = {};
-const cloudApi = {
-  async load(){
-    const gs = await q(sb.from('groups').select('id,name,created_by,group_members(id,user_id,name,invite_code),expenses(id,description,amount,payer_member,share_members,receipt_path,created_at),payments(id,from_member,to_member,amount,created_at)').order('created_at'));
-    const ls = await q(sb.from('loans').select('*').order('created_at'));
-    CD.groups = gs.map(g => ({
-      id: g.id, name: g.name, mine: g.created_by === USER.id,
-      members: g.group_members.map(m => ({id: m.id, name: m.name, mine: m.user_id === USER.id, claimed: !!m.user_id, invite: m.invite_code})),
-      expenses: g.expenses.slice().sort((a,b) => a.created_at < b.created_at ? -1 : 1).map(e => ({id: e.id, desc: e.description, amount: Number(e.amount), payer: e.payer_member, shares: e.share_members, photo: e.receipt_path || null})),
-      payments: g.payments.map(p => ({id: p.id, from: p.from_member, to: p.to_member, amount: Number(p.amount)}))
-    }));
-    CD.loans = ls.map(l => ({id: l.id, lender: l.lender_name, borrower: l.borrower_name, amount: Number(l.amount), paid: Number(l.paid), due: l.due || '', note: l.note || '', mine: l.owner_id === USER.id}));
-  },
-  async createGroup(name, names, ids){
-    const id = uuid();
-    await q(sb.from('groups').insert({id, name}));
-    await q(sb.from('group_members').insert({id: (ids && ids[0]) || uuid(), group_id: id, user_id: USER.id, name: names[0]}));
-    if (names.length > 1) await q(sb.from('group_members').insert(names.slice(1).map((n, i) => ({id: (ids && ids[i+1]) || uuid(), group_id: id, name: n}))));
-    return id;
-  },
-  async deleteGroup(id){ await q(sb.from('groups').delete().eq('id', id)); },
-  async addMember(gid, name){ await q(sb.from('group_members').insert({group_id: gid, name})); },
-  async addExpense(gid, e){
-    const id = uuid(); let path = null;
-    if (e.file) {
-      const blob = e.file instanceof Blob && e.file.type === 'image/jpeg' && e.file.compressed ? e.file : await compress(e.file, true);
-      path = `${gid}/${id}.jpg`;
-      const up = await sb.storage.from('receipts').upload(path, blob, {contentType: 'image/jpeg'});
-      if (up.error) throw up.error;
-    }
-    await q(sb.from('expenses').insert({id, group_id: gid, description: e.desc, amount: e.amount, payer_member: e.payer, share_members: e.shares, receipt_path: path}));
-  },
-  async deleteExpense(gid, id){
-    const g = CD.groups.find(x => x.id === gid), e = g && g.expenses.find(x => x.id === id);
-    await q(sb.from('expenses').delete().eq('id', id));
-    if (e && e.photo) { try { await sb.storage.from('receipts').remove([e.photo]); } catch(_){} }
-  },
-  async addPayment(gid, from, to, amount){ await q(sb.from('payments').insert({group_id: gid, from_member: from, to_member: to, amount})); },
-  async addLoan(l){ await q(sb.from('loans').insert({lender_name: l.lender, borrower_name: l.borrower, amount: l.amount, paid: l.paid || 0, due: l.due || null, note: l.note})); },
-  async repay(id, amt){ const l = CD.loans.find(x => x.id === id); await q(sb.from('loans').update({paid: Math.min(l.amount, round(l.paid + amt))}).eq('id', id)); },
-  async settleLoan(id){ const l = CD.loans.find(x => x.id === id); await q(sb.from('loans').update({paid: l.amount}).eq('id', id)); },
-  async deleteLoan(id){ await q(sb.from('loans').delete().eq('id', id)); },
-  async photo(gid, e){
-    if (!e.photo) return null;
-    if (photoCache[e.photo]) return photoCache[e.photo];
-    const r = await sb.storage.from('receipts').createSignedUrl(e.photo, 3600);
-    if (r.error) throw r.error;
-    return (photoCache[e.photo] = r.data.signedUrl);
-  },
-  async join(code){ return await q(sb.rpc('claim_member', {p_code: code})); },
-  async uploadLocal(){
-    for (const g of S.groups) {
-      const ids = g.members.map(() => uuid()), idOf = {};
-      g.members.forEach((m, i) => idOf[m.id] = ids[i]);
-      const gid = await cloudApi.createGroup(g.name, g.members.map(m => m.name), ids);
-      for (const e of g.expenses) {
-        const file = e.photo ? await dataUrlToBlob(e.photo) : null;
-        if (file) file.compressed = true;
-        await cloudApi.addExpense(gid, {desc: e.desc, amount: e.amount, payer: idOf[e.payer], shares: e.shares.map(x => idOf[x]), file});
-      }
-      for (const p of g.payments) await cloudApi.addPayment(gid, idOf[p.from], idOf[p.to], p.amount);
-    }
-    for (const l of S.loans) {
-      await cloudApi.addLoan(l);
-    }
-    S.uploaded = true; save();
-  }
-};
-const api = CLOUD ? cloudApi : localApi;
-
-/* ---------- notifications and backup ---------- */
-function notifSupported(){ return 'Notification' in window; }
-function checkReminders(){
-  if (!notifSupported() || Notification.permission !== 'granted') return;
-  const key = isoToday();
-  S.notified = S.notified || {};
-  DATA.loans.forEach(l => {
-    if (l.amount - l.paid <= 0.005 || !l.due) return;
-    const days = daysUntil(l.due);
-    if (days > 3 || S.notified[l.id] === key) return;
-    S.notified[l.id] = key;
-    const t = T();
-    try { new Notification(t.app, {body: `${t.payLine(l.borrower, l.lender)} · ${money(l.amount - l.paid)} — ${days < 0 ? t.overdue : t.soon}`}); } catch(e){}
-  });
-  save();
-}
-function exportData(){
-  const out = {groups: DATA.groups, loans: DATA.loans};
-  const blob = new Blob([JSON.stringify(out)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'hisab-nikash-backup-' + isoToday() + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-/* ---------- views ---------- */
-const nameOf = (g, id) => { const m = g.members.find(x => x.id === id); return m ? m.name : '?'; };
-
-function header(t){
-  const acct = CLOUD && USER ? `<span class="muted sm">${esc(t.signedIn(USER.email || ''))}</span><button class="ghost sm-btn" data-act="logout">${t.logout}</button>` : '';
-  return `<header>
-    <div><h1>${t.app}</h1><p class="muted">${t.tagline}</p></div>
-    <div class="hbtns">${acct}<button class="ghost sm-btn" data-act="lang">${t.langBtn}</button></div>
-  </header>
-  <div class="status" role="status" aria-live="polite">${esc(STATUS)}</div>
-  <nav class="tabs" aria-label="${t.app}">
-    <button data-act="nav" data-view="groups" ${S.view!=='loans'?'aria-current="page"':''}>${t.groups}</button>
-    <button data-act="nav" data-view="loans" ${S.view==='loans'?'aria-current="page"':''}>${t.loans}</button>
-  </nav>`;
-}
-
-function authView(t){
-  const sent = AUTH.step === 'code';
-  return `<header><div><h1>${t.app}</h1><p class="muted">${t.tagline}</p></div>
-      <div class="hbtns"><button class="ghost sm-btn" data-act="lang">${t.langBtn}</button></div></header>
-    <div class="status" role="status" aria-live="polite">${esc(STATUS)}</div>
-    <h2>${t.loginTitle}</h2><p class="muted" style="margin-bottom:14px">${t.loginNote}</p>
-    ${sent ? `<p>${esc(t.codeSent(AUTH.email))}</p>
-      <form id="fVerify" class="stack"><label>${t.codeLabel}<input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
-      <div class="inline" style="margin:0"><button class="primary">${t.verify}</button><button type="button" class="ghost" data-act="authBack">${t.sendCode}</button></div></form>`
-    : `<form id="fEmail" class="stack"><label>${t.emailLabel}<input name="email" type="email" autocomplete="email" required value="${esc(AUTH.email)}"></label>
-      <div><button class="primary">${t.sendCode}</button></div></form>`}`;
-}
-
-function groupsView(t){
-  const list = DATA.groups.length
-    ? DATA.groups.map(g => `<button class="row link" data-act="open" data-id="${g.id}">
-        <span>${esc(g.name)}</span><span class="muted sm">${g.members.length} ${t.members}</span></button>`).join('')
-    : `<p class="muted" style="margin-top:12px">${t.noGroups}</p>`;
-  const join = CLOUD ? `<section><h2>${t.joinTitle}</h2>
-    <form id="fJoin" class="stack"><label>${t.joinCode}<input name="code" autocomplete="off" required></label>
-    <div><button class="primary">${t.joinBtn}</button></div></form></section>` : '';
-  const upload = CLOUD && !S.uploaded && (S.groups.length || S.loans.length) ? `<section><h2>${t.uploadLocal}</h2>
-    <p class="muted" style="margin-bottom:10px">${t.uploadNote}</p><button class="ghost" data-act="upload">${t.uploadLocal}</button></section>` : '';
-  return `<section><div class="ledger">${list}</div></section>
-  <section><h2>${t.newGroup}</h2>
-    <form id="fGroup" class="stack">
-      <label>${t.gName}<input name="name" required></label>
-      <label>${CLOUD ? t.gMembersCloud : t.gMembers}<input name="members" required></label>
-      <div><button class="primary">${t.create}</button></div>
-    </form></section>${join}${upload}`;
-}
-
-function groupView(t, g){
-  const b = balances(g);
-  const sets = settlements(b);
-  const bal = g.members.map(m => {
-    const v = round(b[m.id]);
-    const cls = v > 0.005 ? 'get' : v < -0.005 ? 'owe' : '';
-    const label = v > 0.005 ? t.gets : v < -0.005 ? t.owes : t.even;
-    const amt = Math.abs(v) > 0.005 ? money(Math.abs(v)) : '';
-    return `<div class="row"><span>${esc(m.name)}</span><span class="amt ${cls}">${label} ${amt}</span></div>`;
-  }).join('');
-  const setHtml = sets.length
-    ? sets.map(s => `<div class="row"><span>${t.payLine(esc(nameOf(g, s.from)), esc(nameOf(g, s.to)))}</span>
-        <span class="amt">${money(s.amount)}
-        <button class="ghost sm-btn" data-act="paid" data-from="${s.from}" data-to="${s.to}" data-amount="${s.amount}">${t.paid}</button></span></div>`).join('')
-    : `<p class="muted">${t.noSettle}</p>`;
-  const exp = g.expenses.length
-    ? g.expenses.slice().reverse().map(e => `<div class="row">
-        <span><strong>${esc(e.desc)}</strong><br><span class="muted sm">${esc(nameOf(g, e.payer))} ${t.paidBy} · ${e.shares.length} ${t.sharedAmong}</span></span>
-        <span class="amt">${money(e.amount)} ${e.photo ? `<button class="ghost sm-btn" data-act="photo" data-id="${e.id}">${S.openPhoto === e.id ? t.hideReceipt : t.viewReceipt}</button> ` : ''}<button class="ghost sm-btn" data-act="delExp" data-id="${e.id}">${t.delete}</button></span>
-        ${e.photo && S.openPhoto === e.id ? `<div style="flex-basis:100%" data-photo-slot="${e.id}"></div>` : ''}</div>`).join('')
-    : `<p class="muted">${t.noExp}</p>`;
-  const checks = g.members.map(m => `<label class="check"><input type="checkbox" name="share" value="${m.id}" checked> ${esc(m.name)}</label>`).join('');
-  const options = g.members.map(m => `<option value="${m.id}"${m.mine ? ' selected' : ''}>${esc(m.name)}</option>`).join('');
-  const memberRows = g.members.map(m => `<div class="row"><span>${esc(m.name)}</span>${CLOUD ? (m.claimed ? `<span class="muted sm">${t.inApp}</span>` : `<span class="sm">${t.inviteCode}: <span class="code">${esc(m.invite)}</span></span>`) : ''}</div>`).join('');
-  return `<div class="toolbar"><button class="ghost sm-btn" data-act="nav" data-view="groups">${t.back}</button>
-      ${g.mine ? `<button class="ghost sm-btn" data-act="delGroup" data-id="${g.id}">${t.delGroup}</button>` : ''}</div>
-    <h1 style="margin-top:18px">${esc(g.name)}</h1>
-
-    <h2>${t.balances}</h2>
-    <div class="ledger">${bal}</div>
-
-    <h2>${t.settle}</h2>
-    <div class="ledger">${setHtml}</div>
-
-    <h2>${t.expenses}</h2>
-    <div class="ledger">${exp}</div>
-
-    <h2>${t.addExpense}</h2>
-    <form id="fExp" class="stack" data-group="${g.id}">
-      <label>${t.desc}<input name="desc" required></label>
-      <div class="fields">
-        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required></label>
-        <label>${t.payer}<select name="payer">${options}</select></label>
-      </div>
-      <fieldset><legend>${t.sharedBy}</legend>${checks}</fieldset>
-      <label>${t.receipt}<input name="photo" type="file" accept="image/*"></label>
-      <div><button class="primary">${t.add}</button></div>
-    </form>
-
-    <h2>${t.membersTitle}</h2>
-    <div class="ledger">${memberRows}</div>
-    ${CLOUD ? `<p class="muted sm" style="margin-top:8px">${t.inviteHelp}</p>` : ''}
-    <form id="fMember" class="inline" data-group="${g.id}">
-      <input name="name" aria-label="${t.memberName}" placeholder="${t.memberName}" required style="width:220px">
-      <button class="primary">${t.addMember}</button>
-    </form>`;
-}
-
-function loansView(t){
-  const active = DATA.loans.filter(l => l.amount - l.paid > 0.005);
-  const notices = active.filter(l => l.due && daysUntil(l.due) <= 3).map(l => {
-    const msg = daysUntil(l.due) < 0 ? t.overdue : t.soon;
-    return `<p class="notice owe">${t.payLine(esc(l.borrower), esc(l.lender))} · ${money(l.amount - l.paid)} — ${msg}</p>`;
-  }).join('');
-  const notifBlock = !notifSupported() ? `<p class="muted sm">${t.notifyUnsupported}</p>`
-    : Notification.permission === 'granted' ? `<p class="muted sm">${t.notifyEnabled}</p>`
-    : Notification.permission === 'denied' ? `<p class="muted sm">${t.notifyDenied}</p>`
-    : `<button class="ghost sm-btn" data-act="notify">${t.notifyOn}</button>`;
-  const rows = DATA.loans.length ? DATA.loans.slice().reverse().map(l => {
-    const rem = round(l.amount - l.paid);
-    const done = rem <= 0.005;
-    const days = l.due ? daysUntil(l.due) : null;
-    const status = done ? '' : days !== null && days < 0 ? `<span class="owe">${t.overdue}</span>` : days !== null && days <= 3 ? `<span class="owe">${t.soon}</span>` : '';
-    const actions = !l.mine ? `<div class="sm muted">${t.viewOnly}</div>`
-      : done ? `<div class="inline"><button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button></div>`
-      : `<form class="inline" data-loan="${l.id}">
-        <input name="amt" type="number" step="0.01" min="0.01" max="${rem}" aria-label="${t.payAmt}" placeholder="${t.payAmt}" required>
-        <button class="primary sm-btn">${t.payBtn}</button>
-        <button type="button" class="ghost sm-btn" data-act="loanDone" data-id="${l.id}">${t.settledBtn}</button>
-        <button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button>
-      </form>`;
-    return `<div class="row block">
-      <div><strong>${t.payLine(esc(l.borrower), esc(l.lender))}</strong>
-        <div class="meta sm muted"><span>${t.remaining}: <span class="amt ${done?'get':'owe'}">${done?t.settledBtn:money(rem)}</span></span>
-        <span>${t.due}: ${l.due ? fmtDate(l.due) : t.dueNone}</span>${status}</div>
-        ${l.note ? `<div class="sm muted">${esc(l.note)}</div>` : ''}
-      </div>${actions}
-    </div>`;
-  }).join('') : `<p class="muted">${t.noLoans}</p>`;
-  return `<div style="margin-top:14px">${notifBlock}</div>
-    ${notices ? `<h2>${t.reminders}</h2>${notices}` : ''}
-    <h2>${t.loans}</h2>
-    <div class="ledger">${rows}</div>
-    <h2>${t.newLoan}</h2>
-    <form id="fLoan" class="stack">
-      <div class="fields">
-        <label>${t.lender}<input name="lender" required></label>
-        <label>${t.borrower}<input name="borrower" required></label>
-      </div>
-      <div class="fields">
-        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required></label>
-        <label>${t.due}<input name="due" type="date"></label>
-      </div>
-      <label>${t.note}<input name="note"></label>
-      <div><button class="primary">${t.addLoan}</button></div>
-    </form>`;
-}
-
-function footer(t){
-  if (CLOUD) return '';
-  return `<h2>${t.backup}</h2>
-    <div class="inline"><button class="ghost sm-btn" data-act="export">${t.exportBtn}</button>
-    <label class="check">${t.importBtn}<input type="file" id="imp" accept="application/json"></label></div>
-    <p class="muted sm">${t.backupNote}</p>`;
-}
-
-function footerCloud(t){
-  return CLOUD ? `<h2>${t.backup}</h2><div class="inline"><button class="ghost sm-btn" data-act="export">${t.exportBtn}</button></div>` : '';
-}
-
-function render(){
-  const t = T();
-  document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
-  document.title = t.app;
-  const root = document.getElementById('app');
-  if (CLOUD && !USER) { root.innerHTML = authView(t); return; }
-  let body;
-  if (S.view === 'loans') body = loansView(t);
-  else if (S.view === 'group') {
-    const g = DATA.groups.find(x => x.id === S.groupId);
-    body = g ? groupView(t, g) : groupsView(t);
-  } else body = groupsView(t);
-  root.innerHTML = header(t) + body + footer(t) + footerCloud(t);
-  fillPhotos();
-}
-
-async function fillPhotos(){
-  const g = DATA.groups.find(x => x.id === S.groupId);
-  if (!g || !S.openPhoto) return;
-  const e = g.expenses.find(x => x.id === S.openPhoto), slot = document.querySelector('[data-photo-slot]');
-  if (!e || !slot) return;
-  try {
-    const url = await api.photo(g.id, e);
-    if (url && document.querySelector('[data-photo-slot]') === slot) {
-      slot.innerHTML = `<img src="${esc(url)}" alt="${esc(T().receipt)}" style="max-width:100%;max-height:420px;border:1px solid var(--rule)">`;
-    }
-  } catch(err){ STATUS = T().errNet; }
-}
-
-/* ---------- actions ---------- */
-async function run(fn){
-  if (BUSY) return;
-  BUSY = true; STATUS = '';
-  try { await fn(); if (CLOUD && USER) await cloudApi.load(); }
-  catch(err){ console.error(err); if (!STATUS) STATUS = T().errNet; }
-  BUSY = false; render();
-}
-
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]');
-  if (!el) return;
-  const t = T(), a = el.dataset.act, gid = S.groupId;
-  if (a === 'notify') { Notification.requestPermission().then(() => { checkReminders(); render(); }); return; }
-  if (a === 'export') { exportData(); return; }
-  if (a === 'lang') { S.lang = S.lang === 'bn' ? 'en' : 'bn'; save(); render(); return; }
-  if (a === 'nav') { S.view = el.dataset.view; S.groupId = null; S.openPhoto = null; save(); render(); return; }
-  if (a === 'open') { S.view = 'group'; S.groupId = el.dataset.id; save(); render(); return; }
-  if (a === 'photo') { S.openPhoto = S.openPhoto === el.dataset.id ? null : el.dataset.id; save(); render(); return; }
-  if (a === 'authBack') { AUTH.step = 'email'; render(); return; }
-  if (a === 'logout') { sb.auth.signOut().catch(() => { STATUS = t.errNet; render(); }); return; }
-  if (a === 'delGroup') { if (!confirm(t.confirmGroup)) return; run(async () => { await api.deleteGroup(el.dataset.id); S.view = 'groups'; S.groupId = null; save(); }); return; }
-  if (a === 'delExp') { if (!confirm(t.confirmExp)) return; run(() => api.deleteExpense(gid, el.dataset.id)); return; }
-  if (a === 'paid') { run(() => api.addPayment(gid, el.dataset.from, el.dataset.to, parseFloat(el.dataset.amount))); return; }
-  if (a === 'loanDone') { run(() => api.settleLoan(el.dataset.id)); return; }
-  if (a === 'loanDel') { if (!confirm(t.confirmLoan)) return; run(() => api.deleteLoan(el.dataset.id)); return; }
-  if (a === 'upload') { if (!confirm(t.confirmUpload)) return; run(async () => { await cloudApi.uploadLocal(); STATUS = t.uploadDone; }); return; }
-});
-
-document.addEventListener('submit', e => {
-  e.preventDefault();
-  const f = e.target, d = new FormData(f), t = T();
-  if (f.id === 'fEmail') {
-    const email = String(d.get('email')).trim();
-    if (!email.includes('@')) { STATUS = t.errEmail; render(); return; }
-    run(async () => { await q(sb.auth.signInWithOtp({email, options: {shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname}})); AUTH = {step: 'code', email}; });
-    return;
-  }
-  if (f.id === 'fVerify') {
-    const token = String(d.get('code')).trim();
-    run(async () => {
-      const {error} = await sb.auth.verifyOtp({email: AUTH.email, token, type: 'email'});
-      if (error) { STATUS = t.errCode; return; }
-      await afterLogin();
-    });
-    return;
-  }
-  if (f.id === 'fJoin') {
-    const code = String(d.get('code')).trim();
-    run(async () => {
-      try { const gid = await cloudApi.join(code); S.view = 'group'; S.groupId = gid; save(); }
-      catch(err){ STATUS = t.errJoin; }
-    });
-    return;
-  }
-  if (f.id === 'fGroup') {
-    const name = String(d.get('name')).trim(), names = splitNames(String(d.get('members')));
-    if (!name || names.length < 2) { STATUS = t.errGroup; render(); return; }
-    run(async () => { const id = await api.createGroup(name, names); S.view = 'group'; S.groupId = id; save(); });
-    return;
-  }
-  if (f.id === 'fMember') {
-    const name = String(d.get('name')).trim();
-    if (name) run(() => api.addMember(f.dataset.group, name));
-    return;
-  }
-  if (f.id === 'fExp') {
-    const desc = String(d.get('desc')).trim(), amount = round(parseFloat(d.get('amount'))), shares = d.getAll('share');
-    if (!desc || !(amount > 0) || !shares.length) { STATUS = t.errExp; render(); return; }
-    const file = d.get('photo');
-    run(async () => {
-      try { await api.addExpense(f.dataset.group, {desc, amount, payer: String(d.get('payer')), shares, file: file && file.size ? file : null}); }
-      catch(err){ if (err === undefined) { STATUS = t.errPhoto; return; } throw err; }
-    });
-    return;
-  }
-  if (f.id === 'fLoan') {
-    const lender = String(d.get('lender')).trim(), borrower = String(d.get('borrower')).trim(), amount = round(parseFloat(d.get('amount')));
-    if (!lender || !borrower || !(amount > 0)) { STATUS = t.errLoan; render(); return; }
-    run(() => api.addLoan({lender, borrower, amount, due: String(d.get('due') || ''), note: String(d.get('note') || '').trim()}));
-    return;
-  }
-  if (f.dataset.loan) {
-    const amt = round(parseFloat(d.get('amt')));
-    if (!(amt > 0)) { STATUS = t.errPay; render(); return; }
-    run(() => api.repay(f.dataset.loan, amt));
-  }
-});
-
-document.addEventListener('change', e => {
-  if (e.target.id !== 'imp') return;
-  const f = e.target.files[0];
-  if (!f) return;
-  const t = T();
-  f.text().then(txt => {
-    const d = JSON.parse(txt);
-    if (!Array.isArray(d.groups) || !Array.isArray(d.loans)) throw 0;
-    if (!confirm(t.confirmImport)) { e.target.value = ''; return; }
-    S.groups = d.groups; S.loans = d.loans; migrate(S);
-    S.view = 'groups'; S.groupId = null; S.openPhoto = null;
-    save(); render();
-  }).catch(() => alert(t.errImport));
-});
-
-/* ---------- cloud boot ---------- */
-let refreshTimer = null;
-async function afterLogin(){
-  const {data} = await sb.auth.getUser();
-  USER = data && data.user ? data.user : null;
-  if (!USER) return;
-  await cloudApi.load();
-  sb.channel('hisab').on('postgres_changes', {event: '*', schema: 'public'}, () => {
-    clearTimeout(refreshTimer);
-    refreshTimer = setTimeout(async () => { try { await cloudApi.load(); render(); } catch(e){} }, 300);
-  }).subscribe();
+const out = document.getElementById('out');
+function row(state, title, detail){
+  const d = document.createElement('div');
+  d.className = 'row ' + state;
+  d.innerHTML = '<b></b><code></code>';
+  d.querySelector('b').textContent = (state==='ok'?'OK: ':state==='bad'?'FAIL: ':'... ') + title;
+  d.querySelector('code').textContent = detail || '';
+  out.appendChild(d);
+  return d;
 }
 function loadScript(src){
-  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('blocked or unreachable')); document.head.appendChild(s); });
 }
-async function boot(){
-  render();
-  if (!CLOUD) { checkReminders(); setInterval(checkReminders, 3600000); return; }
-  STATUS = T().loading; render();
+let sb = null;
+(async () => {
+  const cfg = window.HISAB_CONFIG;
+  // 1. config.js
+  if (!cfg) { row('bad', 'config.js not loaded', 'window.HISAB_CONFIG is missing. Is config.js next to this file?'); return; }
+  const url = String(cfg.supabaseUrl || '').trim(), key = String(cfg.supabaseKey || '').trim();
+  row(url ? 'ok' : 'bad', 'supabaseUrl', url || '(empty)');
+  row(key ? 'ok' : 'bad', 'supabaseKey', key ? key.slice(0, 14) + '...  (length ' + key.length + ')' : '(empty)');
+  if (!url || !key) return;
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)) row('bad', 'URL format', 'Expected https://xxxx.supabase.co with nothing after it. Remove any /rest/v1 or extra text.');
+  if (/^sb_secret_|service_role/i.test(key)) row('bad', 'WRONG KEY', 'This looks like a secret key. Never put it in the app. Use the publishable key.');
+  if (/\s|['"]/.test(String(cfg.supabaseKey))) row('bad', 'Key has extra spaces or quotes', 'Re-copy the key cleanly.');
+
+  // 2. reach Supabase auth server directly
+  const base = url.replace(/\/$/, '');
+  const r2 = row('wait', 'Reaching Supabase server', base + '/auth/v1/settings');
   try {
-    if (!window.supabase) {
-      const urls = [
-        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
-        'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.0/umd/supabase.min.js'
-      ];
-      for (const u of urls) { try { await loadScript(u); if (window.supabase) break; } catch(_){} }
-      if (!window.supabase) throw new Error('Supabase library could not be loaded (a browser shield or ad blocker may be blocking it)');
+    const res = await fetch(base + '/auth/v1/settings', {headers: {apikey: key}});
+    const txt = await res.text();
+    r2.className = 'row ' + (res.ok ? 'ok' : 'bad');
+    r2.querySelector('b').textContent = (res.ok ? 'OK: ' : 'FAIL: ') + 'Supabase server answered with HTTP ' + res.status;
+    r2.querySelector('code').textContent = txt.slice(0, 300);
+  } catch (e) {
+    r2.className = 'row bad';
+    r2.querySelector('b').textContent = 'FAIL: cannot reach Supabase server';
+    r2.querySelector('code').textContent = String(e && e.message || e) + ' (wrong URL, no internet, or the browser is blocking it)';
+  }
+
+  // 3. library
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+    'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.0/umd/supabase.min.js'
+  ];
+  for (const u of urls) {
+    if (window.supabase) break;
+    const r = row('wait', 'Loading library', u);
+    try { await loadScript(u); r.className = 'row ok'; r.querySelector('b').textContent = 'OK: library loaded'; }
+    catch (e) { r.className = 'row bad'; r.querySelector('b').textContent = 'FAIL: library blocked'; r.querySelector('code').textContent = u + ' - ' + e.message; }
+  }
+  if (!window.supabase) { row('bad', 'No library could be loaded', 'Turn off Brave Shields for this site (lion icon) and reload.'); return; }
+
+  // 4. client
+  try {
+    sb = window.supabase.createClient(url, key);
+    const {data, error} = await sb.auth.getSession();
+    row(error ? 'bad' : 'ok', 'Client created', error ? error.message : 'Session: ' + (data.session ? 'logged in' : 'none (normal before login)'));
+  } catch (e) { row('bad', 'Client creation failed', String(e && e.message || e)); }
+  row('ok', 'Checks finished', 'If everything above is OK, the app should connect. Now try the email test below.');
+})();
+
+document.getElementById('send').onclick = async () => {
+  const box = document.getElementById('mailout');
+  box.innerHTML = '';
+  const email = document.getElementById('em').value.trim();
+  const d = document.createElement('div'); d.className = 'row wait'; d.innerHTML = '<b></b><code></code>'; box.appendChild(d);
+  if (!sb) { d.className = 'row bad'; d.querySelector('b').textContent = 'FAIL: client not ready'; d.querySelector('code').textContent = 'See the checks above.'; return; }
+  if (!email.includes('@')) { d.className = 'row bad'; d.querySelector('b').textContent = 'FAIL: enter a valid email'; return; }
+  d.querySelector('b').textContent = '... sending';
+  try {
+    const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, '')}});
+    if (error) {
+      d.className = 'row bad';
+      d.querySelector('b').textContent = 'FAIL: Supabase refused (status ' + (error.status || '?') + ')';
+      d.querySelector('code').textContent = error.message;
+    } else {
+      d.className = 'row ok';
+      d.querySelector('b').textContent = 'OK: Supabase accepted the request';
+      d.querySelector('code').textContent = 'Check the inbox and the spam folder. It can take a minute.';
     }
-    sb = window.supabase.createClient(String(CFG.supabaseUrl).trim(), String(CFG.supabaseKey).trim());
-    sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { USER = null; CD.groups = []; CD.loans = []; try { sb.removeAllChannels(); } catch(_){} AUTH = {step: 'email', email: ''}; render(); } });
-    const {data} = await sb.auth.getSession();
-    STATUS = '';
-    if (data && data.session) await afterLogin();
-  } catch(err){ console.error(err); STATUS = T().errNet + ' [' + ((err && err.message) || String(err)) + ']'; }
-  render();
-  checkReminders(); setInterval(checkReminders, 3600000);
-}
-boot();
+  } catch (e) {
+    d.className = 'row bad';
+    d.querySelector('b').textContent = 'FAIL: network error';
+    d.querySelector('code').textContent = String(e && e.message || e);
+  }
+};
 </script>
 </body>
 </html>
