@@ -656,13 +656,21 @@ async function boot(){
   if (!CLOUD) { checkReminders(); setInterval(checkReminders, 3600000); return; }
   STATUS = T().loading; render();
   try {
-    if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js');
-    sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+    if (!window.supabase) {
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+        'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.0/umd/supabase.min.js'
+      ];
+      for (const u of urls) { try { await loadScript(u); if (window.supabase) break; } catch(_){} }
+      if (!window.supabase) throw new Error('Supabase library could not be loaded (a browser shield or ad blocker may be blocking it)');
+    }
+    sb = window.supabase.createClient(String(CFG.supabaseUrl).trim(), String(CFG.supabaseKey).trim());
     sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { USER = null; CD.groups = []; CD.loans = []; try { sb.removeAllChannels(); } catch(_){} AUTH = {step: 'email', email: ''}; render(); } });
     const {data} = await sb.auth.getSession();
     STATUS = '';
     if (data && data.session) await afterLogin();
-  } catch(err){ console.error(err); STATUS = T().errNet; }
+  } catch(err){ console.error(err); STATUS = T().errNet + ' [' + ((err && err.message) || String(err)) + ']'; }
   render();
   checkReminders(); setInterval(checkReminders, 3600000);
 }
