@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>হিসাব-নিকাশ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3F5F4;--ink:#14213D;--muted:#5B6578;--rule:#D3DAD7;--owe:#B4411C;--get:#2A6A4B;--field:#FFFFFF;--focus:#1D4ED8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.7 "Hind Siliguri",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px 20px 64px}
+h1,h2{font-family:"Noto Serif Bengali",Georgia,serif;font-weight:700;line-height:1.3;margin:0}
+h1{font-size:30px}
+h2{font-size:20px;margin:36px 0 10px}
+.muted{color:var(--muted);margin:0}
+.sm{font-size:14px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.tabs button{background:none;border:0;padding:12px 0;font:inherit;font-size:17px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.ledger{border-top:1px solid var(--rule)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.row.link{width:100%;background:none;border:0;border-bottom:1px solid var(--rule);font:inherit;color:inherit;text-align:left;cursor:pointer;padding:12px 0}
+.row.block{flex-direction:column;align-items:stretch}
+.amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.get{color:var(--get)}
+.owe{color:var(--owe)}
+.stack{display:grid;gap:14px;max-width:520px}
+.fields{display:flex;gap:14px;flex-wrap:wrap}
+.fields label{flex:1 1 180px}
+label{display:grid;gap:6px;font-weight:500}
+.check{display:flex;align-items:center;gap:6px;font-weight:400}
+input,select{font:inherit;padding:9px 10px;border:1px solid #A7B1AE;border-radius:2px;background:var(--field);color:var(--ink);min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 16px}
+legend{font-weight:500;margin-bottom:6px}
+button{font:inherit;cursor:pointer;border-radius:2px;padding:9px 16px}
+.primary{background:var(--ink);color:#fff;border:1px solid var(--ink);justify-self:start}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.sm-btn{padding:4px 10px;font-size:14px}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.inline input{width:150px}
+.notice{border-left:3px solid var(--owe);padding:4px 0 4px 12px;margin:0 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const STR = {
+  bn: {
+    app:'হিসাব-নিকাশ', tagline:'বন্ধু, রুমমেট ও পরিবারের খরচ আর ধারের হিসাব', langBtn:'English',
+    groups:'গ্রুপ', loans:'ব্যক্তিগত ধার', newGroup:'নতুন গ্রুপ', gName:'গ্রুপের নাম',
+    gMembers:'সদস্যদের নাম (কমা দিয়ে আলাদা করুন)', create:'তৈরি করুন',
+    noGroups:'এখনও কোনো গ্রুপ নেই। উপরে একটি গ্রুপ তৈরি করুন।',
+    members:'জন', back:'সব গ্রুপে ফিরুন', delGroup:'গ্রুপ মুছুন', confirmGroup:'এই গ্রুপ ও সব খরচ মুছে ফেলতে চান?',
+    balances:'হিসাব', gets:'পাবেন', owes:'দেবেন', even:'মিটে গেছে',
+    settle:'কে কাকে কত দেবেন', paid:'পরিশোধ হয়েছে', noSettle:'সবার হিসাব মিটে আছে।',
+    payLine:(f,t)=>`${f} দেবেন ${t}-কে`,
+    expenses:'খরচ', noExp:'এখনও কোনো খরচ যোগ হয়নি।', paidBy:'দিয়েছেন', sharedAmong:'জনের ভাগ',
+    addExpense:'নতুন খরচ', desc:'কিসের খরচ', amount:'টাকা', payer:'কে টাকা দিয়েছেন', sharedBy:'কারা ভাগ নেবেন',
+    add:'যোগ করুন', delete:'মুছুন',
+    newLoan:'নতুন ধার', lender:'ধার দিয়েছেন', borrower:'ধার নিয়েছেন', due:'ফেরতের তারিখ', note:'নোট (ঐচ্ছিক)',
+    addLoan:'ধার যোগ করুন', remaining:'বাকি', overdue:'মেয়াদ পার হয়েছে', soon:'৩ দিনের মধ্যে ফেরত',
+    noLoans:'কোনো ধারের রেকর্ড নেই।', payAmt:'কত টাকা ফেরত', payBtn:'ফেরত নিন', settledBtn:'সব মিটে গেছে',
+    dueNone:'তারিখ নেই', reminders:'মনে করিয়ে দেওয়া',
+    errGroup:'গ্রুপের নাম ও অন্তত দুইজন সদস্য দিন।', errAmt:'সঠিক টাকার পরিমাণ লিখুন।',
+    errExp:'বিবরণ, টাকা ও অন্তত একজন ভাগীদার দিন।', errLoan:'ধার দাতা, গ্রহীতা ও টাকার পরিমাণ দিন।',
+    errPay:'সঠিক টাকার পরিমাণ লিখুন।', confirmExp:'এই খরচ মুছে ফেলতে চান?', confirmLoan:'এই ধারের রেকর্ড মুছে ফেলতে চান?'
+  },
+  en: {
+    app:'Hisab-Nikash', tagline:'Shared expenses and personal loans for friends, roommates and family', langBtn:'বাংলা',
+    groups:'Groups', loans:'Personal loans', newGroup:'New group', gName:'Group name',
+    gMembers:'Member names (separate with commas)', create:'Create',
+    noGroups:'No groups yet. Create one above.',
+    members:'people', back:'Back to all groups', delGroup:'Delete group', confirmGroup:'Delete this group and all its expenses?',
+    balances:'Balances', gets:'gets back', owes:'owes', even:'settled',
+    settle:'Who pays whom', paid:'Mark paid', noSettle:'Everyone is settled up.',
+    payLine:(f,t)=>`${f} pays ${t}`,
+    expenses:'Expenses', noExp:'No expenses added yet.', paidBy:'paid by', sharedAmong:'people share',
+    addExpense:'Add expense', desc:'What for', amount:'Amount', payer:'Who paid', sharedBy:'Who shares it',
+    add:'Add', delete:'Delete',
+    newLoan:'New loan', lender:'Lent by', borrower:'Borrowed by', due:'Due date', note:'Note (optional)',
+    addLoan:'Add loan', remaining:'Remaining', overdue:'Past due', soon:'Due within 3 days',
+    noLoans:'No loan records.', payAmt:'Amount repaid', payBtn:'Record repayment', settledBtn:'Fully repaid',
+    dueNone:'No date', reminders:'Reminders',
+    errGroup:'Enter a group name and at least two members.', errAmt:'Enter a valid amount.',
+    errExp:'Enter a description, an amount and at least one person sharing it.', errLoan:'Enter lender, borrower and amount.',
+    errPay:'Enter a valid amount.', confirmExp:'Delete this expense?', confirmLoan:'Delete this loan record?'
+  }
+};
+
+const KEY = 'hisab-nikash-v1';
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+let S = Object.assign({lang:'bn', view:'groups', groupId:null, groups:[], loans:[]}, load() || {});
+S.groups.forEach(g => { g.payments = g.payments || []; });
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const round = n => Math.round(n*100)/100;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const money = n => '৳ ' + Number(n).toLocaleString(S.lang==='bn' ? 'bn-BD' : 'en-US', {maximumFractionDigits:2});
+const T = () => STR[S.lang];
+const splitNames = s => [...new Set(s.split(/[,،]/).map(x => x.trim()).filter(Boolean))];
+
+function balances(g){
+  const b = {};
+  g.members.forEach(m => b[m] = 0);
+  g.expenses.forEach(e => {
+    b[e.payer] += e.amount;
+    const share = e.amount / e.shares.length;
+    e.shares.forEach(m => b[m] -= share);
+  });
+  g.payments.forEach(p => { b[p.from] += p.amount; b[p.to] -= p.amount; });
+  return b;
+}
+
+function settlements(b){
+  const debtors = [], creditors = [];
+  Object.keys(b).forEach(m => {
+    const v = round(b[m]);
+    if (v < -0.005) debtors.push({m, v:-v});
+    else if (v > 0.005) creditors.push({m, v});
+  });
+  const out = [];
+  let i = 0, j = 0;
+  while (i < debtors.length && j < creditors.length) {
+    const x = round(Math.min(debtors[i].v, creditors[j].v));
+    out.push({from:debtors[i].m, to:creditors[j].m, amount:x});
+    debtors[i].v -= x; creditors[j].v -= x;
+    if (debtors[i].v < 0.005) i++;
+    if (creditors[j].v < 0.005) j++;
+  }
+  return out;
+}
+
+function header(t){
+  return `<header>
+    <div><h1>${t.app}</h1><p class="muted">${t.tagline}</p></div>
+    <button class="ghost sm-btn" data-act="lang">${t.langBtn}</button>
+  </header>
+  <nav class="tabs">
+    <button data-act="nav" data-view="groups" ${S.view!=='loans'?'aria-current="page"':''}>${t.groups}</button>
+    <button data-act="nav" data-view="loans" ${S.view==='loans'?'aria-current="page"':''}>${t.loans}</button>
+  </nav>`;
+}
+
+function groupsView(t){
+  const list = S.groups.length
+    ? S.groups.map(g => `<button class="row link" data-act="open" data-id="${g.id}">
+        <span>${esc(g.name)}</span><span class="muted sm">${g.members.length} ${t.members}</span></button>`).join('')
+    : `<p class="muted">${t.noGroups}</p>`;
+  return `<section><div class="ledger">${list}</div></section>
+  <section><h2>${t.newGroup}</h2>
+    <form id="fGroup" class="stack">
+      <label>${t.gName}<input name="name" required></label>
+      <label>${t.gMembers}<input name="members" required></label>
+      <div><button class="primary">${t.create}</button></div>
+    </form></section>`;
+}
+
+function groupView(t, g){
+  const b = balances(g);
+  const sets = settlements(b);
+  const bal = g.members.map(m => {
+    const v = round(b[m]);
+    const cls = v > 0.005 ? 'get' : v < -0.005 ? 'owe' : '';
+    const label = v > 0.005 ? t.gets : v < -0.005 ? t.owes : t.even;
+    const amt = Math.abs(v) > 0.005 ? money(Math.abs(v)) : '';
+    return `<div class="row"><span>${esc(m)}</span><span class="amt ${cls}">${label} ${amt}</span></div>`;
+  }).join('');
+  const setHtml = sets.length
+    ? sets.map(s => `<div class="row"><span>${t.payLine(esc(s.from), esc(s.to))}</span>
+        <span class="amt">${money(s.amount)}
+        <button class="ghost sm-btn" data-act="paid" data-from="${esc(s.from)}" data-to="${esc(s.to)}" data-amount="${s.amount}">${t.paid}</button></span></div>`).join('')
+    : `<p class="muted">${t.noSettle}</p>`;
+  const exp = g.expenses.length
+    ? g.expenses.slice().reverse().map(e => `<div class="row">
+        <span><strong>${esc(e.desc)}</strong><br><span class="muted sm">${esc(e.payer)} ${t.paidBy} · ${e.shares.length} ${t.sharedAmong}</span></span>
+        <span class="amt">${money(e.amount)} <button class="ghost sm-btn" data-act="delExp" data-id="${e.id}">${t.delete}</button></span></div>`).join('')
+    : `<p class="muted">${t.noExp}</p>`;
+  const checks = g.members.map(m => `<label class="check"><input type="checkbox" name="share" value="${esc(m)}" checked> ${esc(m)}</label>`).join('');
+  const options = g.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  return `<div class="toolbar"><button class="ghost sm-btn" data-act="nav" data-view="groups">${t.back}</button>
+      <button class="ghost sm-btn" data-act="delGroup" data-id="${g.id}">${t.delGroup}</button></div>
+    <h1 style="margin-top:18px">${esc(g.name)}</h1>
+    <p class="muted">${g.members.map(esc).join(', ')}</p>
+
+    <h2>${t.balances}</h2>
+    <div class="ledger">${bal}</div>
+
+    <h2>${t.settle}</h2>
+    <div class="ledger">${setHtml}</div>
+
+    <h2>${t.expenses}</h2>
+    <div class="ledger">${exp}</div>
+
+    <h2>${t.addExpense}</h2>
+    <form id="fExp" class="stack" data-group="${g.id}">
+      <label>${t.desc}<input name="desc" required></label>
+      <div class="fields">
+        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required></label>
+        <label>${t.payer}<select name="payer">${options}</select></label>
+      </div>
+      <fieldset><legend>${t.sharedBy}</legend>${checks}</fieldset>
+      <div><button class="primary">${t.add}</button></div>
+    </form>`;
+}
+
+function loansView(t){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const active = S.loans.filter(l => l.amount - l.paid > 0.005);
+  const notices = active.filter(l => l.due && (new Date(l.due) - today) / 864e5 <= 3).map(l => {
+    const days = (new Date(l.due) - today) / 864e5;
+    const msg = days < 0 ? t.overdue : t.soon;
+    return `<p class="notice owe">${t.payLine(esc(l.borrower), esc(l.lender))} · ${money(l.amount - l.paid)} — ${msg}</p>`;
+  }).join('');
+  const rows = S.loans.length ? S.loans.slice().reverse().map(l => {
+    const rem = round(l.amount - l.paid);
+    const done = rem <= 0.005;
+    const days = l.due ? (new Date(l.due) - today) / 864e5 : null;
+    const status = done ? '' : days !== null && days < 0 ? `<span class="owe">${t.overdue}</span>` : days !== null && days <= 3 ? `<span class="owe">${t.soon}</span>` : '';
+    return `<div class="row block">
+      <div><strong>${t.payLine(esc(l.borrower), esc(l.lender))}</strong>
+        <div class="meta sm muted"><span>${t.remaining}: <span class="amt ${done?'get':'owe'}">${done?t.settledBtn:money(rem)}</span></span>
+        <span>${t.due}: ${l.due ? esc(l.due) : t.dueNone}</span>${status}</div>
+        ${l.note ? `<div class="sm muted">${esc(l.note)}</div>` : ''}
+      </div>
+      ${done ? '' : `<form class="inline" data-loan="${l.id}">
+        <input name="amt" type="number" step="0.01" min="0.01" max="${rem}" placeholder="${t.payAmt}" required>
+        <button class="primary sm-btn">${t.payBtn}</button>
+        <button type="button" class="ghost sm-btn" data-act="loanDone" data-id="${l.id}">${t.settledBtn}</button>
+        <button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button>
+      </form>`}
+      ${done ? `<div class="inline"><button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button></div>` : ''}
+    </div>`;
+  }).join('') : `<p class="muted">${t.noLoans}</p>`;
+  return `${notices ? `<h2>${t.reminders}</h2>${notices}` : ''}
+    <h2>${t.loans}</h2>
+    <div class="ledger">${rows}</div>
+    <h2>${t.newLoan}</h2>
+    <form id="fLoan" class="stack">
+      <div class="fields">
+        <label>${t.lender}<input name="lender" required></label>
+        <label>${t.borrower}<input name="borrower" required></label>
+      </div>
+      <div class="fields">
+        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required></label>
+        <label>${t.due}<input name="due" type="date"></label>
+      </div>
+      <label>${t.note}<input name="note"></label>
+      <div><button class="primary">${t.addLoan}</button></div>
+    </form>`;
+}
+
+function render(){
+  const t = T();
+  document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
+  document.title = t.app;
+  let body;
+  if (S.view === 'loans') body = loansView(t);
+  else if (S.view === 'group') {
+    const g = S.groups.find(x => x.id === S.groupId);
+    body = g ? groupView(t, g) : groupsView(t);
+  } else body = groupsView(t);
+  document.getElementById('app').innerHTML = header(t) + body;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const t = T();
+  const a = el.dataset.act;
+  if (a === 'lang') { S.lang = S.lang === 'bn' ? 'en' : 'bn'; }
+  else if (a === 'nav') { S.view = el.dataset.view; S.groupId = null; }
+  else if (a === 'open') { S.view = 'group'; S.groupId = el.dataset.id; }
+  else if (a === 'delGroup') {
+    if (!confirm(t.confirmGroup)) return;
+    S.groups = S.groups.filter(g => g.id !== el.dataset.id);
+    S.view = 'groups'; S.groupId = null;
+  }
+  else if (a === 'delExp') {
+    if (!confirm(t.confirmExp)) return;
+    const g = S.groups.find(x => x.id === S.groupId);
+    if (g) g.expenses = g.expenses.filter(x => x.id !== el.dataset.id);
+  }
+  else if (a === 'paid') {
+    const g = S.groups.find(x => x.id === S.groupId);
+    if (g) g.payments.push({from: el.dataset.from, to: el.dataset.to, amount: parseFloat(el.dataset.amount)});
+  }
+  else if (a === 'loanDone') {
+    const l = S.loans.find(x => x.id === el.dataset.id);
+    if (l) l.paid = l.amount;
+  }
+  else if (a === 'loanDel') {
+    if (!confirm(t.confirmLoan)) return;
+    S.loans = S.loans.filter(x => x.id !== el.dataset.id);
+  }
+  save(); render();
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const d = new FormData(f);
+  const t = T();
+  if (f.id === 'fGroup') {
+    const name = String(d.get('name')).trim();
+    const members = splitNames(String(d.get('members')));
+    if (!name || members.length < 2) return alert(t.errGroup);
+    const g = {id: uid(), name, members, expenses: [], payments: []};
+    S.groups.push(g); S.view = 'group'; S.groupId = g.id;
+  }
+  else if (f.id === 'fExp') {
+    const g = S.groups.find(x => x.id === f.dataset.group);
+    const desc = String(d.get('desc')).trim();
+    const amount = round(parseFloat(d.get('amount')));
+    const shares = d.getAll('share');
+    if (!g || !desc || !(amount > 0) || !shares.length) return alert(t.errExp);
+    g.expenses.push({id: uid(), desc, amount, payer: String(d.get('payer')), shares});
+  }
+  else if (f.id === 'fLoan') {
+    const lender = String(d.get('lender')).trim();
+    const borrower = String(d.get('borrower')).trim();
+    const amount = round(parseFloat(d.get('amount')));
+    if (!lender || !borrower || !(amount > 0)) return alert(t.errLoan);
+    S.loans.push({id: uid(), lender, borrower, amount, paid: 0, due: String(d.get('due') || ''), note: String(d.get('note') || '').trim()});
+  }
+  else if (f.dataset.loan) {
+    const amt = round(parseFloat(d.get('amt')));
+    const l = S.loans.find(x => x.id === f.dataset.loan);
+    if (!l || !(amt > 0)) return alert(t.errPay);
+    l.paid = Math.min(l.amount, round(l.paid + amt));
+  }
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
