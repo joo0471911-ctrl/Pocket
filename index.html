@@ -82,7 +82,7 @@ const STR = {
     errPay:'সঠিক টাকার পরিমাণ লিখুন।', confirmExp:'এই খরচ মুছে ফেলতে চান?', confirmLoan:'এই ধারের রেকর্ড মুছে ফেলতে চান?',
     loading:'লোড হচ্ছে…', errNet:'সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
     loginTitle:'লগইন', emailLabel:'ইমেইল', sendCode:'কোড পাঠান', codeLabel:'ইমেইলে পাঠানো কোড', verify:'লগইন করুন',
-    codeSent:e=>`${e} ঠিকানায় একটি কোড পাঠানো হয়েছে। কোডটি নিচে লিখুন।`, errCode:'কোডটি মেলেনি বা মেয়াদ শেষ। নতুন কোড পাঠান।', errEmail:'সঠিক ইমেইল লিখুন।',
+    codeSent:e=>`${e} ঠিকানায় ইমেইল পাঠানো হয়েছে। ইমেইলের লিংকে চাপ দিন, অথবা ইমেইলে কোড থাকলে সেটি নিচে লিখুন।`, errCode:'কোডটি মেলেনি বা মেয়াদ শেষ। নতুন কোড পাঠান।', errEmail:'সঠিক ইমেইল লিখুন।',
     loginNote:'লগইন করলে আপনার গ্রুপ ও ধার সব ডিভাইসে পাবেন।', signedIn:e=>`${e} হিসেবে লগইন`, logout:'লগআউট',
     addMember:'নতুন সদস্য', memberName:'সদস্যের নাম', membersTitle:'সদস্য', inviteCode:'আমন্ত্রণ কোড', inApp:'অ্যাপে আছেন',
     inviteHelp:'যিনি অ্যাপে এখনও নেই, তাকে তার নামের পাশের কোডটি দিন। তিনি লগইন করে "কোড দিয়ে যোগ দিন" থেকে কোডটি লিখলে গ্রুপে ঢুকবেন।',
@@ -112,7 +112,7 @@ const STR = {
     errPay:'Enter a valid amount.', confirmExp:'Delete this expense?', confirmLoan:'Delete this loan record?',
     loading:'Loading…', errNet:'Connection problem. Check your internet and try again.',
     loginTitle:'Log in', emailLabel:'Email', sendCode:'Send code', codeLabel:'Code sent to your email', verify:'Log in',
-    codeSent:e=>`A code was sent to ${e}. Enter it below.`, errCode:'That code did not match or has expired. Send a new code.', errEmail:'Enter a valid email.',
+    codeSent:e=>`An email was sent to ${e}. Tap the link in it, or enter the code below if the email has one.`, errCode:'That code did not match or has expired. Send a new code.', errEmail:'Enter a valid email.',
     loginNote:'Log in to see your groups and loans on every device.', signedIn:e=>`Logged in as ${e}`, logout:'Log out',
     addMember:'Add member', memberName:'Member name', membersTitle:'Members', inviteCode:'Invite code', inApp:'In the app',
     inviteHelp:'For someone not in the app yet, give them the code next to their name. They log in, choose "Join with a code" and enter it.',
@@ -567,7 +567,7 @@ document.addEventListener('submit', e => {
   if (f.id === 'fEmail') {
     const email = String(d.get('email')).trim();
     if (!email.includes('@')) { STATUS = t.errEmail; render(); return; }
-    run(async () => { await q(sb.auth.signInWithOtp({email, options: {shouldCreateUser: true}})); AUTH = {step: 'code', email}; });
+    run(async () => { await q(sb.auth.signInWithOtp({email, options: {shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname}})); AUTH = {step: 'code', email}; });
     return;
   }
   if (f.id === 'fVerify') {
