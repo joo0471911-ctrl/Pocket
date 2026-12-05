@@ -42,7 +42,36 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:16p
 label{display:grid;gap:6px;font-weight:500}
 .check{display:flex;align-items:center;gap:6px;font-weight:400}
 input,select{font:inherit;padding:9px 10px;border:1px solid #7C8784;border-radius:2px;background:var(--field);color:var(--ink);min-width:0;min-height:44px}
-input[type=checkbox]{min-height:0;width:20px;height:20px}
+input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px}
+.splitamt{width:120px;margin-left:auto}
+#fExp:not([data-mode=custom]) .splitamt,#fExp:not([data-mode=custom]) [data-split-left]{display:none}
+.shareRow{display:inline-flex;align-items:center;gap:8px}
+#fExp[data-mode=custom] .shareRow{display:flex;flex:1 1 100%}
+#fExp[data-mode=custom] .shareRow .chip{flex:1}
+[data-split-left]{flex:1 1 100%}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;min-height:46px;border:1.5px solid #7C8784;border-radius:999px;background:var(--field);color:var(--ink);font-weight:500;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,border-color .2s,box-shadow .25s,transform .12s}
+.chip input[type]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0;cursor:pointer}
+.chip::before{content:'';width:0;overflow:hidden;transition:width .2s}
+.chip:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 0 0 4px rgba(20,33,61,.14),0 4px 12px rgba(20,33,61,.18)}
+.chip:has(input:checked)::before{content:'\2713';width:1em}
+.chip:active{transform:scale(.95)}
+.chip:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.chip.tab{padding:6px 14px;min-height:40px;font-size:15px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--ink);color:var(--ink);border-radius:999px;padding:4px 14px;min-height:40px;font-size:14px;font-weight:500;transition:background .15s,transform .12s}
+a.btn:active{transform:scale(.95)}
+a.btn:hover{background:rgba(20,33,61,.07)}
+a.btn.wa{border-color:#1F7A4D;color:#1F7A4D}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--field);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:#E1E7E4;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--get);border-radius:99px;transition:width .4s}
+.hist{margin:6px 0 0;padding:0;list-style:none;border-inline-start:2px solid var(--rule)}
+.hist li{padding:2px 0 2px 12px;font-size:14px;color:var(--muted)}
+.hist li::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--get);margin-inline:-17px 9px}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.chip,.bar i,a.btn{transition:none}}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 16px}
 legend{font-weight:500;margin-bottom:6px}
@@ -63,6 +92,7 @@ button{font:inherit;cursor:pointer;border-radius:2px;padding:9px 16px;min-height
 <body>
 <div class="wrap" id="app"></div>
 <script src="config.js" onerror="void 0"></script>
+<script src="push.js" onerror="void 0"></script>
 <script>
 /* ---------- strings ---------- */
 const STR = {
@@ -87,6 +117,15 @@ const STR = {
     backup:'ব্যাকআপ', exportBtn:'ডেটা ডাউনলোড করুন', importBtn:'ব্যাকআপ থেকে ফিরিয়ে আনুন', backupNote:'এই ডেটা শুধু এই ব্রাউজারে থাকে। ডিভাইস বদলালে ডাউনলোড করা ফাইল দিয়ে ফিরিয়ে আনুন।', confirmImport:'বর্তমান সব ডেটা ব্যাকআপ ফাইলের ডেটা দিয়ে বদলে যাবে। চালিয়ে যাবেন?', errImport:'ফাইলটি সঠিক ব্যাকআপ নয়।',
     errGroup:'গ্রুপের নাম ও অন্তত দুইজন সদস্য দিন।', errExp:'বিবরণ, টাকা ও অন্তত একজন ভাগীদার দিন।', errLoan:'ধার দাতা, গ্রহীতা ও টাকার পরিমাণ দিন।',
     errPay:'সঠিক টাকার পরিমাণ লিখুন।', confirmExp:'এই খরচ মুছে ফেলতে চান?', confirmLoan:'এই ধারের রেকর্ড মুছে ফেলতে চান?',
+    pushOn:'ফোনে রিমাইন্ডার চালু করুন (অ্যাপ বন্ধ থাকলেও)', pushEnabled:'ফোনে রিমাইন্ডার চালু আছে।', pushDenied:'নোটিফিকেশনের অনুমতি দেওয়া হয়নি। ব্রাউজারের সাইট সেটিংস থেকে অনুমতি দিন।', pushErr:'রিমাইন্ডার চালু করা যায়নি। পরে আবার চেষ্টা করুন।',
+    splitEqual:'সমান ভাগ', splitCustom:'নিজে ঠিক করুন', splitLeft:n=>`বাকি আছে: ${n}`, splitDone:'ঠিক আছে', errSplit:'ভাগের টাকার যোগফল মোট খরচের সমান হতে হবে।', splitDetail:'ভাগ',
+    payHistory:'টাকা দেওয়ার ইতিহাস', noPayments:'এখনও কেউ টাকা ফেরত দেয়নি।', recordPay:'টাকা দেওয়া লিখুন', payFrom:'কে দিয়েছেন', payTo:'কাকে', payDate:'তারিখ', payAdd:'লিখে রাখুন', settledOn:d=>`সব হিসাব মিটে গেছে (${d})`, errPayForm:'দুইজন আলাদা সদস্য ও সঠিক টাকা দিন।', confirmPay:'এই লেনদেন মুছে ফেলতে চান?', gaveLine:(f,t)=>`${f} ${t}-কে দিয়েছেন`,
+    tabAll:'সব', tabOpen:'চলমান', tabSoon:'আসছে', tabLate:'মেয়াদ পার', tabDone:'শোধ হয়েছে', sumOpen:'মোট বাকি', sumLate:'মেয়াদ পার', sumNext:'আসছে', sumDone:'এ পর্যন্ত ফেরত', noMatch:'এই তালিকায় কিছু নেই।',
+    lentOn:'ধার দেওয়ার তারিখ', phone:'মোবাইল নম্বর (ঐচ্ছিক)', phonePh:'+8801…', alreadyPaid:'আগে ফেরত পাওয়া (ঐচ্ছিক)', repaidOn:'ফেরতের তারিখ', historyT:'ফেরতের ইতিহাস', dueToday:'আজই শেষ দিন', daysLeft:n=>`${n} দিন বাকি`, daysLate:n=>`${n} দিন দেরি`, noHistory:'এখনও কিছু ফেরত আসেনি',
+    waBtn:'WhatsApp', callBtn:'কল', smsBtn:'SMS', nudge:'মনে করান', shareAll:'সবাই', shareNone:'কেউ না', waGroup:'WhatsApp-এ হিসাব পাঠান',
+    loanMsg:(b,l,amt,due)=>`${b}, ${l}-কে ${amt} ফেরত দেওয়ার কথা${due ? ' (' + due + ' তারিখে)' : ''}। মনে করিয়ে দিলাম।`,
+    setMsg:(f,to,amt)=>`${f}, ${to}-কে ${amt} দিতে হবে। মনে করিয়ে দিলাম।`,
+    groupMsg:(n,lines)=>`${n} — হিসাব\n${lines.length ? lines.join('\n') : 'সবার হিসাব মিটে গেছে।'}`,
     loading:'লোড হচ্ছে…', errNet:'সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
     errRate:'অল্প সময়ে অনেকগুলো ইমেইল পাঠানো হয়ে গেছে। প্রায় এক ঘণ্টা পরে আবার চেষ্টা করুন। আগে পাঠানো ইমেইলের লিংক থাকলে সেটাই ব্যবহার করুন।', errLink:'লগইন লিংকটি কাজ করেনি বা মেয়াদ শেষ। নতুন ইমেইল পাঠান।', waitSend:s=>`নতুন ইমেইল পাঠাতে আরও ${s} সেকেন্ড অপেক্ষা করুন।`, linkOk:'লগইন হয়েছে।',
     installHint:'ফোনের হোম স্ক্রিনে যোগ করতে ব্রাউজারের মেনু থেকে "Add to Home screen" বা "Install app" চাপুন। আইফোনে Share বোতাম থেকে "Add to Home Screen"।',
@@ -119,6 +158,15 @@ const STR = {
     backup:'Backup', exportBtn:'Download data', importBtn:'Restore from backup', backupNote:'This data lives only in this browser. Use the downloaded file to move it to another device.', confirmImport:'This replaces all current data with the backup file. Continue?', errImport:'That file is not a valid backup.',
     errGroup:'Enter a group name and at least two members.', errExp:'Enter a description, an amount and at least one person sharing it.', errLoan:'Enter lender, borrower and amount.',
     errPay:'Enter a valid amount.', confirmExp:'Delete this expense?', confirmLoan:'Delete this loan record?',
+    pushOn:'Turn on phone reminders (works when app is closed)', pushEnabled:'Phone reminders are on.', pushDenied:'Notification permission was not granted. Allow it in the browser site settings.', pushErr:'Could not turn on reminders. Try again later.',
+    splitEqual:'Split equally', splitCustom:'Set amounts', splitLeft:n=>`Left to assign: ${n}`, splitDone:'Matches total', errSplit:'The split amounts must add up to the total.', splitDetail:'Split',
+    payHistory:'Payment history', noPayments:'No one has paid anyone back yet.', recordPay:'Record a payment', payFrom:'Paid by', payTo:'Paid to', payDate:'Date', payAdd:'Save payment', settledOn:d=>`All settled up (${d})`, errPayForm:'Pick two different members and a valid amount.', confirmPay:'Delete this payment?', gaveLine:(f,t)=>`${f} paid ${t}`,
+    tabAll:'All', tabOpen:'Open', tabSoon:'Upcoming', tabLate:'Overdue', tabDone:'Repaid', sumOpen:'Total outstanding', sumLate:'Overdue', sumNext:'Upcoming', sumDone:'Repaid so far', noMatch:'Nothing in this list.',
+    lentOn:'Lent on', phone:'Mobile number (optional)', phonePh:'+8801…', alreadyPaid:'Already repaid (optional)', repaidOn:'Repaid on', historyT:'Repayment history', dueToday:'Due today', daysLeft:n=>`${n} days left`, daysLate:n=>`${n} days late`, noHistory:'Nothing repaid yet',
+    waBtn:'WhatsApp', callBtn:'Call', smsBtn:'SMS', nudge:'Remind', shareAll:'Everyone', shareNone:'No one', waGroup:'Send summary on WhatsApp',
+    loanMsg:(b,l,amt,due)=>`Hi ${b}, a friendly reminder: ${amt} is due to ${l}${due ? ' by ' + due : ''}.`,
+    setMsg:(f,to,amt)=>`Hi ${f}, a friendly reminder: ${amt} is due to ${to}.`,
+    groupMsg:(n,lines)=>`${n} — balances\n${lines.length ? lines.join('\n') : 'Everyone is settled up.'}`,
     loading:'Loading…', errNet:'Connection problem. Check your internet and try again.',
     errRate:'Too many emails were sent in a short time. Try again in about an hour, or use the link from an email you already received.', errLink:'The login link did not work or has expired. Send a new email.', waitSend:s=>`Wait ${s} more seconds before sending another email.`, linkOk:'Logged in.',
     installHint:'To add this to your home screen, use the browser menu: "Add to Home screen" or "Install app". On iPhone use Share, then "Add to Home Screen".',
@@ -146,13 +194,24 @@ const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString(locale(), {dat
 const T = () => STR[S.lang];
 const dayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
 const daysUntil = due => (new Date(due + 'T00:00:00') - dayStart()) / 864e5;
+function normPhone(p){
+  let x = String(p || '').trim(); if (!x) return '';
+  const plus = x[0] === '+'; x = x.replace(/\D/g, '');
+  if (plus) return x;
+  if (x.startsWith('00')) return x.slice(2);
+  if (x.startsWith('0') && x.length === 11) return '880' + x.slice(1);
+  return x;
+}
+const waLink = (ph, text) => 'https://wa.me/' + normPhone(ph) + '?text=' + encodeURIComponent(text);
+const smsLink = (ph, text) => 'sms:' + (normPhone(ph) ? '+' + normPhone(ph) : '') + '?body=' + encodeURIComponent(text);
+const telLink = ph => 'tel:+' + normPhone(ph);
 const isoToday = () => { const d = dayStart(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
 /* ---------- state (S = local data + UI prefs; CD = cloud data) ---------- */
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ try { alert(T().storageFull); } catch(_){} } }
 
-let S = Object.assign({lang:'bn', view:'groups', groupId:null, openPhoto:null, notified:{}, groups:[], loans:[]}, load() || {});
+let S = Object.assign({lang:'bn', loanTab:'open', view:'groups', groupId:null, openPhoto:null, notified:{}, groups:[], loans:[]}, load() || {});
 
 /* v1 stored members as plain names; v2 uses member ids so names can repeat and people can log in. */
 function migrate(s){
@@ -181,7 +240,7 @@ function balances(g){
   g.expenses.forEach(e => {
     b[e.payer] += e.amount;
     const share = e.amount / e.shares.length;
-    e.shares.forEach(id => b[id] -= share);
+    e.shares.forEach(id => b[id] -= e.splits ? (e.splits[id] || 0) : share);
   });
   g.payments.forEach(p => { b[p.from] += p.amount; b[p.to] -= p.amount; });
   return b;
@@ -236,14 +295,16 @@ const localApi = {
   async addExpense(gid, e){
     const g = S.groups.find(x => x.id === gid);
     const exp = {id: uuid(), desc: e.desc, amount: e.amount, payer: e.payer, shares: e.shares};
+    if (e.splits) exp.splits = e.splits;
     if (e.file) exp.photo = await compress(e.file, false);
     g.expenses.push(exp); save();
   },
   async deleteExpense(gid, id){ const g = S.groups.find(x => x.id === gid); g.expenses = g.expenses.filter(x => x.id !== id); save(); },
-  async addPayment(gid, from, to, amount){ S.groups.find(x => x.id === gid).payments.push({id: uuid(), from, to, amount}); save(); },
-  async addLoan(l){ S.loans.push({id: uuid(), lender: l.lender, borrower: l.borrower, amount: l.amount, paid: 0, due: l.due, note: l.note, mine: true}); save(); },
-  async repay(id, amt){ const l = S.loans.find(x => x.id === id); l.paid = Math.min(l.amount, round(l.paid + amt)); save(); },
-  async settleLoan(id){ const l = S.loans.find(x => x.id === id); l.paid = l.amount; save(); },
+  async addPayment(gid, from, to, amount, date){ S.groups.find(x => x.id === gid).payments.push({id: uuid(), from, to, amount, date: date || isoToday()}); save(); },
+  async deletePayment(gid, id){ const g = S.groups.find(x => x.id === gid); g.payments = g.payments.filter(x => x.id !== id); save(); },
+  async addLoan(l){ S.loans.push({id: uuid(), lender: l.lender, borrower: l.borrower, amount: l.amount, paid: l.paid || 0, due: l.due, note: l.note, phone: l.phone || '', lentOn: l.lentOn || isoToday(), history: l.history || [], mine: true}); save(); },
+  async repay(id, amt, date){ const l = S.loans.find(x => x.id === id); const np = Math.min(l.amount, round(l.paid + amt)), d = round(np - l.paid); if (d <= 0) return; l.history = (l.history || []).concat([{date: date || isoToday(), amount: d}]); l.paid = np; save(); },
+  async settleLoan(id){ const l = S.loans.find(x => x.id === id); const d = round(l.amount - l.paid); if (d > 0) l.history = (l.history || []).concat([{date: isoToday(), amount: d}]); l.paid = l.amount; save(); },
   async deleteLoan(id){ S.loans = S.loans.filter(x => x.id !== id); save(); },
   async photo(gid, e){ return e.photo; }
 };
@@ -253,15 +314,15 @@ const q = async p => { const {data, error} = await p; if (error) throw error; re
 const photoCache = {};
 const cloudApi = {
   async load(){
-    const gs = await q(sb.from('groups').select('id,name,created_by,group_members(id,user_id,name,invite_code),expenses(id,description,amount,payer_member,share_members,receipt_path,created_at),payments(id,from_member,to_member,amount,created_at)').order('created_at'));
+    const gs = await q(sb.from('groups').select('id,name,created_by,group_members(id,user_id,name,invite_code),expenses(id,description,amount,payer_member,share_members,split_amounts,receipt_path,created_at),payments(id,from_member,to_member,amount,paid_on,created_at)').order('created_at'));
     const ls = await q(sb.from('loans').select('*').order('created_at'));
     CD.groups = gs.map(g => ({
       id: g.id, name: g.name, mine: g.created_by === USER.id,
       members: g.group_members.map(m => ({id: m.id, name: m.name, mine: m.user_id === USER.id, claimed: !!m.user_id, invite: m.invite_code})),
-      expenses: g.expenses.slice().sort((a,b) => a.created_at < b.created_at ? -1 : 1).map(e => ({id: e.id, desc: e.description, amount: Number(e.amount), payer: e.payer_member, shares: e.share_members, photo: e.receipt_path || null})),
-      payments: g.payments.map(p => ({id: p.id, from: p.from_member, to: p.to_member, amount: Number(p.amount)}))
+      expenses: g.expenses.slice().sort((a,b) => a.created_at < b.created_at ? -1 : 1).map(e => ({id: e.id, desc: e.description, amount: Number(e.amount), payer: e.payer_member, shares: e.share_members, splits: e.split_amounts || null, photo: e.receipt_path || null})),
+      payments: g.payments.slice().sort((a,b) => (a.paid_on + a.created_at) < (b.paid_on + b.created_at) ? -1 : 1).map(p => ({id: p.id, from: p.from_member, to: p.to_member, amount: Number(p.amount), date: p.paid_on}))
     }));
-    CD.loans = ls.map(l => ({id: l.id, lender: l.lender_name, borrower: l.borrower_name, amount: Number(l.amount), paid: Number(l.paid), due: l.due || '', note: l.note || '', mine: l.owner_id === USER.id}));
+    CD.loans = ls.map(l => ({id: l.id, lender: l.lender_name, borrower: l.borrower_name, amount: Number(l.amount), paid: Number(l.paid), due: l.due || '', note: l.note || '', phone: l.phone || '', lentOn: l.lent_on || '', history: Array.isArray(l.history) ? l.history : [], mine: l.owner_id === USER.id}));
   },
   async createGroup(name, names, ids){
     const id = uuid();
@@ -280,17 +341,18 @@ const cloudApi = {
       const up = await sb.storage.from('receipts').upload(path, blob, {contentType: 'image/jpeg'});
       if (up.error) throw up.error;
     }
-    await q(sb.from('expenses').insert({id, group_id: gid, description: e.desc, amount: e.amount, payer_member: e.payer, share_members: e.shares, receipt_path: path}));
+    await q(sb.from('expenses').insert({id, group_id: gid, description: e.desc, amount: e.amount, payer_member: e.payer, share_members: e.shares, split_amounts: e.splits || null, receipt_path: path}));
   },
   async deleteExpense(gid, id){
     const g = CD.groups.find(x => x.id === gid), e = g && g.expenses.find(x => x.id === id);
     await q(sb.from('expenses').delete().eq('id', id));
     if (e && e.photo) { try { await sb.storage.from('receipts').remove([e.photo]); } catch(_){} }
   },
-  async addPayment(gid, from, to, amount){ await q(sb.from('payments').insert({group_id: gid, from_member: from, to_member: to, amount})); },
-  async addLoan(l){ await q(sb.from('loans').insert({lender_name: l.lender, borrower_name: l.borrower, amount: l.amount, paid: l.paid || 0, due: l.due || null, note: l.note})); },
-  async repay(id, amt){ const l = CD.loans.find(x => x.id === id); await q(sb.from('loans').update({paid: Math.min(l.amount, round(l.paid + amt))}).eq('id', id)); },
-  async settleLoan(id){ const l = CD.loans.find(x => x.id === id); await q(sb.from('loans').update({paid: l.amount}).eq('id', id)); },
+  async addPayment(gid, from, to, amount, date){ await q(sb.from('payments').insert({group_id: gid, from_member: from, to_member: to, amount, paid_on: date || isoToday()})); },
+  async deletePayment(gid, id){ await q(sb.from('payments').delete().eq('id', id)); },
+  async addLoan(l){ await q(sb.from('loans').insert({lender_name: l.lender, borrower_name: l.borrower, amount: l.amount, paid: l.paid || 0, due: l.due || null, note: l.note, phone: l.phone || '', lent_on: l.lentOn || isoToday(), history: l.history || []})); },
+  async repay(id, amt, date){ const l = CD.loans.find(x => x.id === id); const np = Math.min(l.amount, round(l.paid + amt)), d = round(np - l.paid); if (d <= 0) return; await q(sb.from('loans').update({paid: np, history: (l.history || []).concat([{date: date || isoToday(), amount: d}])}).eq('id', id)); },
+  async settleLoan(id){ const l = CD.loans.find(x => x.id === id); const d = round(l.amount - l.paid); await q(sb.from('loans').update({paid: l.amount, history: d > 0 ? (l.history || []).concat([{date: isoToday(), amount: d}]) : (l.history || [])}).eq('id', id)); },
   async deleteLoan(id){ await q(sb.from('loans').delete().eq('id', id)); },
   async photo(gid, e){
     if (!e.photo) return null;
@@ -308,9 +370,9 @@ const cloudApi = {
       for (const e of g.expenses) {
         const file = e.photo ? await dataUrlToBlob(e.photo) : null;
         if (file) file.compressed = true;
-        await cloudApi.addExpense(gid, {desc: e.desc, amount: e.amount, payer: idOf[e.payer], shares: e.shares.map(x => idOf[x]), file});
+        await cloudApi.addExpense(gid, {desc: e.desc, amount: e.amount, payer: idOf[e.payer], shares: e.shares.map(x => idOf[x]), splits: e.splits ? Object.fromEntries(Object.entries(e.splits).map(([k, v]) => [idOf[k], v])) : null, file});
       }
-      for (const p of g.payments) await cloudApi.addPayment(gid, idOf[p.from], idOf[p.to], p.amount);
+      for (const p of g.payments) await cloudApi.addPayment(gid, idOf[p.from], idOf[p.to], p.amount, p.date);
     }
     for (const l of S.loans) {
       await cloudApi.addLoan(l);
@@ -416,15 +478,26 @@ function groupView(t, g){
   const setHtml = sets.length
     ? sets.map(s => `<div class="row"><span>${t.payLine(esc(nameOf(g, s.from)), esc(nameOf(g, s.to)))}</span>
         <span class="amt">${money(s.amount)}
-        <button class="ghost sm-btn" data-act="paid" data-from="${s.from}" data-to="${s.to}" data-amount="${s.amount}">${t.paid}</button></span></div>`).join('')
+        <button class="ghost sm-btn" data-act="paid" data-from="${s.from}" data-to="${s.to}" data-amount="${s.amount}">${t.paid}</button></span>
+        <span class="act" style="flex-basis:100%;margin-top:0"><a class="btn wa" href="${esc(waLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}" target="_blank" rel="noopener">${t.nudge} · ${t.waBtn}</a><a class="btn" href="${esc(smsLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}">${t.nudge} · ${t.smsBtn}</a></span></div>`).join('')
     : `<p class="muted">${t.noSettle}</p>`;
   const exp = g.expenses.length
     ? g.expenses.slice().reverse().map(e => `<div class="row">
-        <span><strong>${esc(e.desc)}</strong><br><span class="muted sm">${esc(nameOf(g, e.payer))} ${t.paidBy} · ${e.shares.length} ${t.sharedAmong}</span></span>
+        <span><strong>${esc(e.desc)}</strong><br><span class="muted sm">${esc(nameOf(g, e.payer))} ${t.paidBy} · ${e.shares.length} ${t.sharedAmong}${e.splits ? `<br>${t.splitDetail}: ${e.shares.map(id => esc(nameOf(g, id)) + ' ' + money(e.splits[id] || 0)).join(' · ')}` : ''}</span></span>
         <span class="amt">${money(e.amount)} ${e.photo ? `<button class="ghost sm-btn" data-act="photo" data-id="${e.id}">${S.openPhoto === e.id ? t.hideReceipt : t.viewReceipt}</button> ` : ''}<button class="ghost sm-btn" data-act="delExp" data-id="${e.id}">${t.delete}</button></span>
         ${e.photo && S.openPhoto === e.id ? `<div style="flex-basis:100%" data-photo-slot="${e.id}"></div>` : ''}</div>`).join('')
     : `<p class="muted">${t.noExp}</p>`;
-  const checks = g.members.map(m => `<label class="check"><input type="checkbox" name="share" value="${m.id}" checked> ${esc(m.name)}</label>`).join('');
+  const checks = g.members.map(m => `<div class="shareRow"><label class="chip"><input type="checkbox" name="share" value="${m.id}" checked>${esc(m.name)}</label><input class="splitamt" type="number" step="0.01" min="0" name="amt_${m.id}" aria-label="${esc(m.name)}" inputmode="decimal"></div>`).join('');
+  const meId = (g.members.find(m => m.mine) || g.members[0] || {}).id;
+  const payerChips = g.members.map(m => `<label class="chip"><input type="radio" name="payer" value="${m.id}"${m.id === meId ? ' checked' : ''}>${esc(m.name)}</label>`).join('');
+  const sumLines = sets.map(x => `${nameOf(g, x.from)} → ${nameOf(g, x.to)}: ${money(x.amount)}`);
+  const groupWa = `<div class="act"><a class="btn wa" href="${esc(waLink('', t.groupMsg(g.name, sumLines)))}" target="_blank" rel="noopener">${t.waGroup}</a></div>`;
+  const hist = g.payments.length
+    ? g.payments.slice().reverse().map(p => `<div class="row"><span><strong>${t.gaveLine(esc(nameOf(g, p.from)), esc(nameOf(g, p.to)))}</strong><br><span class="muted sm">${p.date ? fmtDate(p.date) : ''}</span></span><span class="amt">${money(p.amount)} <button class="ghost sm-btn" data-act="delPay" data-id="${p.id}">${t.delete}</button></span></div>`).join('')
+    : `<p class="muted">${t.noPayments}</p>`;
+  const allSettled = g.expenses.length && g.members.every(m => Math.abs(round(b[m.id])) < 0.005);
+  const lastPay = g.payments.length ? g.payments[g.payments.length - 1].date : '';
+  const settledNote = allSettled && lastPay ? `<p class="notice">${t.settledOn(fmtDate(lastPay))}</p>` : '';
   const options = g.members.map(m => `<option value="${m.id}"${m.mine ? ' selected' : ''}>${esc(m.name)}</option>`).join('');
   const memberRows = g.members.map(m => `<div class="row"><span>${esc(m.name)}</span>${CLOUD ? (m.claimed ? `<span class="muted sm">${t.inApp}</span>` : `<span class="sm">${t.inviteCode}: <span class="code">${esc(m.invite)}</span></span>`) : ''}</div>`).join('');
   return `<div class="toolbar"><button class="ghost sm-btn" data-act="nav" data-view="groups">${t.back}</button>
@@ -436,6 +509,23 @@ function groupView(t, g){
 
     <h2>${t.settle}</h2>
     <div class="ledger">${setHtml}</div>
+    ${sets.length ? groupWa : ''}
+
+    ${settledNote}
+    <h2>${t.payHistory}</h2>
+    <div class="ledger">${hist}</div>
+    <form id="fPay" class="stack" data-group="${g.id}">
+      <h2>${t.recordPay}</h2>
+      <div class="fields">
+        <label>${t.payFrom}<select name="from">${options}</select></label>
+        <label>${t.payTo}<select name="to">${g.members.map((m, i) => `<option value="${m.id}"${i === 1 ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+      </div>
+      <div class="fields">
+        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal"></label>
+        <label>${t.payDate}<input name="date" type="date" value="${isoToday()}" required></label>
+      </div>
+      <div><button class="primary">${t.payAdd}</button></div>
+    </form>
 
     <h2>${t.expenses}</h2>
     <div class="ledger">${exp}</div>
@@ -445,9 +535,11 @@ function groupView(t, g){
       <label>${t.desc}<input name="desc" required></label>
       <div class="fields">
         <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required></label>
-        <label>${t.payer}<select name="payer">${options}</select></label>
-      </div>
-      <fieldset><legend>${t.sharedBy}</legend>${checks}</fieldset>
+        </div>
+      <fieldset><legend>${t.payer}</legend><div class="chips">${payerChips}</div></fieldset>
+      <fieldset><legend>${t.sharedBy}</legend>
+        <div class="chips" style="flex:1 1 100%"><label class="chip"><input type="radio" name="mode" value="equal" checked>${t.splitEqual}</label><label class="chip"><input type="radio" name="mode" value="custom">${t.splitCustom}</label></div>
+        <div class="chips" style="flex:1 1 100%;align-items:center">${checks}<button type="button" class="ghost sm-btn" data-act="shareAll" style="border-radius:999px">${t.shareAll}</button><button type="button" class="ghost sm-btn" data-act="shareNone" style="border-radius:999px">${t.shareNone}</button></div><p class="muted sm shareRow" data-split-left role="status"></p></fieldset>
       <label>${t.receipt}<input name="photo" type="file" accept="image/*"></label>
       <div><button class="primary">${t.add}</button></div>
     </form>
@@ -462,40 +554,68 @@ function groupView(t, g){
 }
 
 function loansView(t){
-  const active = DATA.loans.filter(l => l.amount - l.paid > 0.005);
-  const notices = active.filter(l => l.due && daysUntil(l.due) <= 3).map(l => {
+  const all = DATA.loans, rem = l => round(l.amount - l.paid), isOpen = l => rem(l) > 0.005;
+  const open = all.filter(isOpen), late = open.filter(l => l.due && daysUntil(l.due) < 0), next = open.filter(l => l.due && daysUntil(l.due) >= 0);
+  const sum = a => round(a.reduce((x, l) => x + rem(l), 0));
+  const notices = open.filter(l => l.due && daysUntil(l.due) <= 3).map(l => {
     const msg = daysUntil(l.due) < 0 ? t.overdue : t.soon;
-    return `<p class="notice owe">${t.payLine(esc(l.borrower), esc(l.lender))} · ${money(l.amount - l.paid)} — ${msg}</p>`;
+    return `<p class="notice owe">${t.payLine(esc(l.borrower), esc(l.lender))} · ${money(rem(l))} — ${msg}</p>`;
   }).join('');
   const notifBlock = !notifSupported() ? `<p class="muted sm">${t.notifyUnsupported}</p>`
     : Notification.permission === 'granted' ? `<p class="muted sm">${t.notifyEnabled}</p>`
     : Notification.permission === 'denied' ? `<p class="muted sm">${t.notifyDenied}</p>`
     : `<button class="ghost sm-btn" data-act="notify">${t.notifyOn}</button>`;
   const installBlock = isStandalone() ? '' : `<p class="muted sm" style="margin-top:8px">${t.installHint}</p>`;
-  const rows = DATA.loans.length ? DATA.loans.slice().reverse().map(l => {
-    const rem = round(l.amount - l.paid);
-    const done = rem <= 0.005;
-    const days = l.due ? daysUntil(l.due) : null;
-    const status = done ? '' : days !== null && days < 0 ? `<span class="owe">${t.overdue}</span>` : days !== null && days <= 3 ? `<span class="owe">${t.soon}</span>` : '';
+  const tab = ['all', 'open', 'soon', 'late', 'done'].includes(S.loanTab) ? S.loanTab : 'open';
+  const byDue = (a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : 1;
+  const list = tab === 'all' ? all.slice().sort((a, b) => (isOpen(b) - isOpen(a)) || byDue(a, b))
+    : tab === 'open' ? open.slice().sort(byDue) : tab === 'soon' ? next.slice().sort(byDue)
+    : tab === 'late' ? late.slice().sort(byDue) : all.filter(l => !isOpen(l)).slice().reverse();
+  const tabs = [['open', t.tabOpen, open.length], ['soon', t.tabSoon, next.length], ['late', t.tabLate, late.length], ['done', t.tabDone, all.length - open.length], ['all', t.tabAll, all.length]]
+    .map(([k, label, n]) => `<label class="chip tab"><input type="radio" name="loanTab" value="${k}" data-act="loanTab"${tab === k ? ' checked' : ''}>${label} · ${n}</label>`).join('');
+  const rows = list.length ? list.map(l => {
+    const r = rem(l), done = r <= 0.005, days = l.due ? Math.round(daysUntil(l.due)) : null;
+    const when = done || days === null ? '' : days < 0 ? `<span class="owe">${t.daysLate(-days)}</span>` : days === 0 ? `<span class="owe">${t.dueToday}</span>` : days <= 3 ? `<span class="owe">${t.daysLeft(days)}</span>` : `<span>${t.daysLeft(days)}</span>`;
+    const pct = Math.max(0, Math.min(100, Math.round(l.paid / l.amount * 100)));
+    const hist = (l.history || []).length ? `<ul class="hist">${l.history.map(h => `<li>${h.date ? fmtDate(h.date) : ''} · ${money(h.amount)}</li>`).join('')}</ul>` : '';
+    const msg = t.loanMsg(l.borrower, l.lender, money(r), l.due ? fmtDate(l.due) : '');
+    const contact = done ? '' : `<div class="act">
+        <a class="btn wa" href="${esc(waLink(l.phone, msg))}" target="_blank" rel="noopener">${t.waBtn}</a>
+        ${l.phone ? `<a class="btn" href="${esc(telLink(l.phone))}">${t.callBtn}</a>` : ''}
+        <a class="btn" href="${esc(smsLink(l.phone, msg))}">${t.smsBtn}</a></div>`;
     const actions = !l.mine ? `<div class="sm muted">${t.viewOnly}</div>`
       : done ? `<div class="inline"><button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button></div>`
       : `<form class="inline" data-loan="${l.id}">
-        <input name="amt" type="number" step="0.01" min="0.01" max="${rem}" aria-label="${t.payAmt}" placeholder="${t.payAmt}" required>
+        <input name="amt" type="number" step="0.01" min="0.01" max="${r}" aria-label="${t.payAmt}" placeholder="${t.payAmt}" required inputmode="decimal">
+        <input name="date" type="date" value="${isoToday()}" aria-label="${t.repaidOn}" required>
         <button class="primary sm-btn">${t.payBtn}</button>
         <button type="button" class="ghost sm-btn" data-act="loanDone" data-id="${l.id}">${t.settledBtn}</button>
         <button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button>
       </form>`;
     return `<div class="row block">
-      <div><strong>${t.payLine(esc(l.borrower), esc(l.lender))}</strong>
-        <div class="meta sm muted"><span>${t.remaining}: <span class="amt ${done?'get':'owe'}">${done?t.settledBtn:money(rem)}</span></span>
-        <span>${t.due}: ${l.due ? fmtDate(l.due) : t.dueNone}</span>${status}</div>
-        ${l.note ? `<div class="sm muted">${esc(l.note)}</div>` : ''}
-      </div>${actions}
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${t.payLine(esc(l.borrower), esc(l.lender))}</strong>
+        <span class="amt ${done ? 'get' : 'owe'}">${done ? t.settledBtn : money(r)}</span></div>
+      <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <div class="meta sm muted"><span>${money(l.paid)} / ${money(l.amount)}</span>
+        ${l.lentOn ? `<span>${t.lentOn}: ${fmtDate(l.lentOn)}</span>` : ''}
+        <span>${t.due}: ${l.due ? fmtDate(l.due) : t.dueNone}</span>${when}</div>
+      ${l.phone ? `<div class="sm muted">${esc(l.phone)}</div>` : ''}
+      ${l.note ? `<div class="sm muted">${esc(l.note)}</div>` : ''}
+      ${hist}${contact}${actions}
     </div>`;
-  }).join('') : `<p class="muted">${t.noLoans}</p>`;
-  return `<div style="margin-top:14px">${notifBlock}${installBlock}</div>
+  }).join('') : `<p class="muted">${all.length ? t.noMatch : t.noLoans}</p>`;
+  const pushBlock = (CLOUD && USER && window.HisabPush && HisabPush.supported() && CFG.vapidPublicKey)
+    ? (HisabPush.isOn() ? `<p class="muted sm">${t.pushEnabled}</p>` : `<button class="ghost sm-btn" data-act="pushOn">${t.pushOn}</button>`) : '';
+  return `<div style="margin-top:14px">${notifBlock}${pushBlock}${installBlock}</div>
+    <div class="stats">
+      <div class="stat"><span class="muted sm">${t.sumOpen}</span><b class="owe">${money(sum(open))}</b></div>
+      <div class="stat"><span class="muted sm">${t.sumLate}</span><b class="owe">${money(sum(late))}</b></div>
+      <div class="stat"><span class="muted sm">${t.sumNext}</span><b>${money(sum(next))}</b></div>
+      <div class="stat"><span class="muted sm">${t.sumDone}</span><b class="get">${money(round(all.reduce((x, l) => x + l.paid, 0)))}</b></div>
+    </div>
     ${notices ? `<h2>${t.reminders}</h2>${notices}` : ''}
     <h2>${t.loans}</h2>
+    <div class="chips" role="radiogroup" style="margin-bottom:10px">${tabs}</div>
     <div class="ledger">${rows}</div>
     <h2>${t.newLoan}</h2>
     <form id="fLoan" class="stack">
@@ -504,9 +624,14 @@ function loansView(t){
         <label>${t.borrower}<input name="borrower" required></label>
       </div>
       <div class="fields">
-        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required></label>
+        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal"></label>
+        <label>${t.alreadyPaid}<input name="paid0" type="number" step="0.01" min="0" inputmode="decimal"></label>
+      </div>
+      <div class="fields">
+        <label>${t.lentOn}<input name="lentOn" type="date" value="${isoToday()}"></label>
         <label>${t.due}<input name="due" type="date"></label>
       </div>
+      <label>${t.phone}<input name="phone" type="tel" inputmode="tel" placeholder="${t.phonePh}"></label>
       <label>${t.note}<input name="note"></label>
       <div><button class="primary">${t.addLoan}</button></div>
     </form>`;
@@ -574,6 +699,7 @@ document.addEventListener('click', e => {
   if (!el) return;
   const t = T(), a = el.dataset.act, gid = S.groupId;
   if (a === 'notify') { Notification.requestPermission().then(() => { checkReminders(); render(); }); return; }
+  if (a === 'pushOn') { run(async () => { try { const r = await HisabPush.enable(sb, USER, CFG.vapidPublicKey); STATUS = r === 'ok' ? t.pushEnabled : t.pushDenied; } catch (err) { console.error(err); STATUS = t.pushErr; } }); return; }
   if (a === 'export') { exportData(); return; }
   if (a === 'lang') { S.lang = S.lang === 'bn' ? 'en' : 'bn'; save(); render(); return; }
   if (a === 'nav') { S.view = el.dataset.view; S.groupId = null; S.openPhoto = null; save(); render(); return; }
@@ -582,6 +708,9 @@ document.addEventListener('click', e => {
   if (a === 'authBack') { AUTH.step = 'email'; render(); return; }
   if (a === 'logout') { sb.auth.signOut().catch(() => { STATUS = t.errNet; render(); }); return; }
   if (a === 'delGroup') { if (!confirm(t.confirmGroup)) return; run(async () => { await api.deleteGroup(el.dataset.id); S.view = 'groups'; S.groupId = null; save(); }); return; }
+  if (a === 'loanTab') { S.loanTab = el.value; save(); render(); return; }
+  if (a === 'shareAll' || a === 'shareNone') { const fx = document.getElementById('fExp'); if (fx) { fx.querySelectorAll('[name=share]').forEach(c => { c.checked = a === 'shareAll'; }); if (fx.dataset.mode === 'custom') splitSync(fx, true); } return; }
+  if (a === 'delPay') { if (!confirm(t.confirmPay)) return; run(() => api.deletePayment(gid, el.dataset.id)); return; }
   if (a === 'delExp') { if (!confirm(t.confirmExp)) return; run(() => api.deleteExpense(gid, el.dataset.id)); return; }
   if (a === 'paid') { run(() => api.addPayment(gid, el.dataset.from, el.dataset.to, parseFloat(el.dataset.amount))); return; }
   if (a === 'loanDone') { run(() => api.settleLoan(el.dataset.id)); return; }
@@ -635,27 +764,57 @@ document.addEventListener('submit', e => {
   if (f.id === 'fExp') {
     const desc = String(d.get('desc')).trim(), amount = round(parseFloat(d.get('amount'))), shares = d.getAll('share');
     if (!desc || !(amount > 0) || !shares.length) { STATUS = t.errExp; render(); return; }
+    let splits = null;
+    if (d.get('mode') === 'custom') {
+      splits = {}; let sum = 0;
+      for (const id of shares) { const v = round(parseFloat(d.get('amt_' + id)) || 0); splits[id] = v; sum += v; }
+      if (Math.abs(round(sum) - amount) > 0.005) { STATUS = t.errSplit; render(); return; }
+    }
     const file = d.get('photo');
     run(async () => {
-      try { await api.addExpense(f.dataset.group, {desc, amount, payer: String(d.get('payer')), shares, file: file && file.size ? file : null}); }
+      try { await api.addExpense(f.dataset.group, {desc, amount, payer: String(d.get('payer')), shares, splits, file: file && file.size ? file : null}); }
       catch(err){ if (err === undefined) { STATUS = t.errPhoto; return; } throw err; }
     });
+    return;
+  }
+  if (f.id === 'fPay') {
+    const from = String(d.get('from')), to = String(d.get('to')), amount = round(parseFloat(d.get('amount'))), date = String(d.get('date') || '');
+    if (!from || !to || from === to || !(amount > 0) || !date) { STATUS = t.errPayForm; render(); return; }
+    run(() => api.addPayment(f.dataset.group, from, to, amount, date));
     return;
   }
   if (f.id === 'fLoan') {
     const lender = String(d.get('lender')).trim(), borrower = String(d.get('borrower')).trim(), amount = round(parseFloat(d.get('amount')));
     if (!lender || !borrower || !(amount > 0)) { STATUS = t.errLoan; render(); return; }
-    run(() => api.addLoan({lender, borrower, amount, due: String(d.get('due') || ''), note: String(d.get('note') || '').trim()}));
+    const paid0 = round(parseFloat(d.get('paid0')) || 0), lentOn = String(d.get('lentOn') || isoToday());
+    if (paid0 < 0 || paid0 > amount) { STATUS = t.errLoan; render(); return; }
+    run(() => api.addLoan({lender, borrower, amount, paid: paid0, history: paid0 > 0 ? [{date: lentOn, amount: paid0}] : [], lentOn, phone: String(d.get('phone') || '').trim(), due: String(d.get('due') || ''), note: String(d.get('note') || '').trim()}));
     return;
   }
   if (f.dataset.loan) {
     const amt = round(parseFloat(d.get('amt')));
     if (!(amt > 0)) { STATUS = t.errPay; render(); return; }
-    run(() => api.repay(f.dataset.loan, amt));
+    run(() => api.repay(f.dataset.loan, amt, String(d.get('date') || isoToday())));
   }
 });
 
+function splitSync(f, fill){
+  const t = T(), total = parseFloat(f.querySelector('[name=amount]').value) || 0;
+  const rows = [...f.querySelectorAll('[name=share]')].filter(c => c.checked);
+  if (fill && rows.length) { const each = Math.floor(total / rows.length * 100) / 100; let left = round(total);
+    rows.forEach((c, i) => { const v = i === rows.length - 1 ? left : each; left = round(left - v); f.querySelector('[name="amt_' + c.value + '"]').value = v || ''; }); }
+  const sum = rows.reduce((a, c) => a + (parseFloat(f.querySelector('[name="amt_' + c.value + '"]').value) || 0), 0);
+  const diff = round(total - sum), el = f.querySelector('[data-split-left]');
+  if (el) el.textContent = Math.abs(diff) < 0.005 ? t.splitDone : t.splitLeft(money(diff));
+}
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('#fExp'); if (f && f.dataset.mode === 'custom') splitSync(f, false); });
 document.addEventListener('change', e => {
+  const fx = e.target.closest && e.target.closest('#fExp');
+  if (fx && (e.target.name === 'mode' || (e.target.name === 'share' && fx.dataset.mode === 'custom'))) {
+    if (e.target.name === 'mode') fx.dataset.mode = e.target.value;
+    if (fx.dataset.mode === 'custom') splitSync(fx, true);
+    return;
+  }
   if (e.target.id !== 'imp') return;
   const f = e.target.files[0];
   if (!f) return;
