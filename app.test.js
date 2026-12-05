@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
 const assert = require('assert');
+async function openAcc(p, key) { const b = p.locator(`[data-key=${key}]`); if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click(); }
 
 const FAKE_SUPABASE = () => {
   const DB = { groups: [], group_members: [], expenses: [], payments: [], loans: [] };
@@ -99,18 +100,18 @@ async function check(name, fn) {
   // ---- local mode ----
   {
     const ctx = await browser.newContext({ acceptDownloads: true });
-    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
     await p.addInitScript(v => { if (!localStorage.getItem('hisab-nikash-v1')) localStorage.setItem('hisab-nikash-v1', JSON.stringify(v)); }, V1);
     await p.goto(URL);
     await check('local: v1 data migrates, balances use ids', async () => {
-      await p.click('.row.link');
+      await p.click('.gcard');
       const t = await text(p, '.ledger');
       // Rahim paid 3000, owes 1000, got 400 back => +1600; Karim -1000+400 = -600; Salma -1000
       assert(t.includes('Rahim') && t.includes('১,৬০০'), t);
       assert(t.includes('৬০০') && t.includes('১,০০০'), t);
     });
     await check('local: add expense with receipt, shares by member id', async () => {
-      await p.fill('#fExp [name=desc]', 'Tea'); await p.fill('#fExp [name=amount]', '90');
+      await openAcc(p, 'newExp'); await p.fill('#fExp [name=desc]', 'Tea'); await p.fill('#fExp [name=amount]', '90');
       await p.setInputFiles('#fExp [name=photo]', { name: 'r.png', mimeType: 'image/png', buffer: PNG });
       await p.click('#fExp button.primary');
       await p.waitForSelector('[data-act=photo]');
@@ -118,27 +119,27 @@ async function check(name, fn) {
       await p.waitForSelector('[data-photo-slot] img');
     });
     await check('local: add member, English toggle, two members with same name allowed', async () => {
-      await p.fill('#fMember [name=name]', 'Karim'); await p.click('#fMember button');
+      await openAcc(p, 'members'); await p.fill('#fMember [name=name]', 'Karim'); await p.click('#fMember button');
       assert((await p.locator('#fExp input[name=share]').count()) === 4);
       await p.click('[data-act=lang]');
       assert((await text(p, 'h1')).includes('Hisab-Nikash'));
     });
     await check('local: loan partial repayment then full', async () => {
       await p.click('[data-view=loans]');
-      assert((await text(p, '.ledger')).includes('400'));
+      assert((await text(p, '.llist')).includes('400'));
       await p.fill('[data-loan] input[name=amt]', '150'); await p.click('[data-loan] button.primary');
-      assert((await text(p, '.ledger')).includes('250'));
+      assert((await text(p, '.llist')).includes('250'));
       await p.click('[data-act=loanDone]');
       await p.click('.chip.tab:has(input[value=done])');
-      assert((await text(p, '.ledger')).includes('Fully repaid'));
+      assert((await text(p, '.llist')).includes('Fully repaid'));
     });
     await check('local: export then import keeps groups', async () => {
-      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=export]')]);
+      await p.click('[data-act=menu]'); const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=export]')]);
       const file = await dl.path();
       await p.click('[data-view=groups]');
-      await p.click('.row.link'); await p.click('[data-act=delGroup]');
-      assert((await p.locator('.row.link').count()) === 0);
-      await p.setInputFiles('#imp', file); await p.waitForSelector('.row.link');
+      await p.click('.gcard'); await p.click('[data-act=delGroup]');
+      assert((await p.locator('.gcard').count()) === 0);
+      await p.setInputFiles('#imp', file); await p.waitForSelector('.gcard');
     });
     await check('local: no page errors', async () => assert.deepStrictEqual(errs, []));
     await ctx.close();
@@ -147,7 +148,7 @@ async function check(name, fn) {
   // ---- cloud mode ----
   {
     const ctx = await browser.newContext();
-    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
     await p.route('**/config.js', r => r.fulfill({ contentType: 'text/javascript', body: "window.HISAB_CONFIG={supabaseUrl:'http://fake',supabaseKey:'k'};" }));
     await p.addInitScript(FAKE_SUPABASE);
     await p.addInitScript(v => { if (!localStorage.getItem('hisab-nikash-v1')) localStorage.setItem('hisab-nikash-v1', JSON.stringify(v)); }, V1);
@@ -162,10 +163,10 @@ async function check(name, fn) {
       await p.waitForSelector('#fGroup');
     });
     await check('cloud: old local data can be uploaded, ids remapped, balances preserved', async () => {
-      await p.click('[data-act=upload]');
-      await p.waitForSelector('.row.link');
-      const t = await text(p, '.ledger'); assert(t.includes('Old flat'));
-      await p.click('.row.link');
+      await openAcc(p, 'upload'); await p.click('[data-act=upload]');
+      await p.waitForSelector('.gcard');
+      const t = await text(p, '.glist'); assert(t.includes('Old flat'));
+      await p.click('.gcard');
       const b = await text(p, '.ledger'); assert(b.includes('১,৬০০'), b);
       const db = await p.evaluate(() => ({ loans: window.__DB.loans.length, members: window.__DB.group_members.filter(m => m.user_id).length }));
       assert.strictEqual(db.loans, 1); assert.strictEqual(db.members, 1);
@@ -173,14 +174,14 @@ async function check(name, fn) {
     });
     await check('cloud: create group, first name is me, others get invite codes', async () => {
       await p.click('[data-act=nav][data-view=groups]');
-      await p.fill('#fGroup [name=name]', 'Trip'); await p.fill('#fGroup [name=members]', 'Me, Anis, Bela');
+      await openAcc(p, 'newGroup'); await p.fill('#fGroup [name=name]', 'Trip'); await p.fill('#fGroup [name=members]', 'Me, Anis, Bela');
       await p.click('#fGroup button.primary');
-      await p.waitForSelector('#fExp');
+      await p.waitForSelector('#fExp', { state: 'attached' });
       assert((await p.locator('.code').count()) === 2);
-      assert((await p.locator('#fExp .chip:has(input[name=payer]:checked)').innerText()) === 'Me');
+      assert((await p.locator('#fExp .chip:has(input[name=payer]:checked)').textContent()).trim() === 'Me');
     });
     await check('cloud: expense with receipt uploads to storage and shows via signed url', async () => {
-      await p.fill('#fExp [name=desc]', 'Hotel'); await p.fill('#fExp [name=amount]', '900');
+      await openAcc(p, 'newExp'); await p.fill('#fExp [name=desc]', 'Hotel'); await p.fill('#fExp [name=amount]', '900');
       await p.setInputFiles('#fExp [name=photo]', { name: 'r.png', mimeType: 'image/png', buffer: PNG });
       await p.click('#fExp button.primary');
       await p.waitForSelector('[data-act=photo]');
@@ -195,21 +196,21 @@ async function check(name, fn) {
         window.__DB.group_members.push({ id: mid, group_id: gid, user_id: null, name: 'Guest', invite_code: 'abc123' }); });
       await p.evaluate(() => window.__DB.loans.push({ id: crypto.randomUUID(), owner_id: 'someone', lender_name: 'X', borrower_name: 'Me', amount: 70, paid: 0, due: null, note: '', created_at: '00000099' }));
       await p.click('[data-act=nav][data-view=groups]');
-      await p.fill('#fJoin [name=code]', 'wrong'); await p.click('#fJoin button');
+      await openAcc(p, 'join'); await p.fill('#fJoin [name=code]', 'wrong'); await p.click('#fJoin button');
       await p.waitForSelector('[role=status]:has-text("কোডটি সঠিক নয়")');
       await p.fill('#fJoin [name=code]', 'abc123'); await p.click('#fJoin button');
-      await p.waitForSelector('h1:has-text("Seeded")');
+      await p.waitForSelector('h2.gtitle:has-text("Seeded")');
     });
     await check('cloud: non-owner cannot see delete-group button', async () => {
       assert((await p.locator('[data-act=delGroup]').count()) === 0);
     });
     await check('cloud: loan owner sees actions, counterparty view is read-only', async () => {
       await p.click('[data-view=loans]');
-      const ro = await text(p, '.row.block:has-text("X")'); assert(ro.includes('শুধু দেখা যাবে') && !ro.includes('মুছুন'), ro);
-      const mine = await text(p, '.row.block:has-text("Salma")'); assert(mine.includes('ফেরত নিন'), mine);
+      const ro = await text(p, '.lcard:has-text("X")'); assert(ro.includes('শুধু দেখা যাবে') && !ro.includes('মুছুন'), ro);
+      const mine = await text(p, '.lcard:has-text("Salma")'); assert(mine.includes('ফেরত নিন'), mine);
     });
     await check('cloud: logout returns to login and clears data', async () => {
-      await p.click('[data-act=logout]'); await p.waitForSelector('#fEmail');
+      await p.click('[data-act=menu]'); await p.click('[data-act=logout]'); await p.waitForSelector('#fEmail');
     });
     await check('cloud: no page errors', async () => assert.deepStrictEqual(errs, []));
     await ctx.close();

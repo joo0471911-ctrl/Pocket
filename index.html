@@ -58,7 +58,7 @@ input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px}
 .chip:active{transform:scale(.95)}
 .chip:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
 .chip.tab{padding:6px 14px;min-height:40px;font-size:15px}
-a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--ink);color:var(--ink);border-radius:999px;padding:4px 14px;min-height:40px;font-size:14px;font-weight:500;transition:background .15s,transform .12s}
+a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--ink);color:var(--ink);border-radius:999px;padding:4px 14px;min-height:40px;font-size:14px;font-weight:500;transition:background .15s,transform .12s}
 a.btn:active{transform:scale(.95)}
 a.btn:hover{background:rgba(20,33,61,.07)}
 a.btn.wa{border-color:#1F7A4D;color:#1F7A4D}
@@ -87,6 +87,85 @@ button{font:inherit;cursor:pointer;border-radius:2px;padding:9px 16px;min-height
 .code{font-family:ui-monospace,Menlo,monospace;background:#E6EBE9;padding:2px 8px;border-radius:2px;user-select:all}
 .status{min-height:1.7em;margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- v4: soft glass look, compact header, bottom dock, accordions ---- */
+body{background:linear-gradient(135deg,#fde8e1 0%,#eef0fa 42%,#cfe1f6 100%) fixed;min-height:100vh}
+.wrap{max-width:560px;padding:14px 14px 120px}
+.card{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:22px;box-shadow:0 10px 28px rgba(70,90,150,.13),0 1px 0 rgba(255,255,255,.9) inset}
+.pad{padding:16px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-bottom:0;flex-wrap:nowrap;position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{font-size:21px;white-space:nowrap}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#34c777,#1b9a58);color:#fff;font:700 22px/1 "Noto Serif Bengali",serif;box-shadow:0 4px 10px rgba(27,154,88,.35)}
+.pillbar{position:relative;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid rgba(20,33,61,.12);box-shadow:0 3px 10px rgba(70,90,150,.12)}
+.pbtn{border:0;background:transparent;border-radius:999px;min-height:38px;min-width:42px;padding:4px 12px;font-size:14px;font-weight:600;color:var(--ink);display:grid;place-items:center;transition:background .15s,transform .12s}
+.pbtn:active{transform:scale(.93)}
+.pbtn:hover{background:rgba(20,33,61,.07)}
+.pdiv{width:1px;height:20px;background:rgba(20,33,61,.18)}
+.avatar{width:38px;height:38px;padding:0;background:linear-gradient(145deg,#5a8dee,#7a5af0);color:#fff;font-weight:700;font-size:16px}
+.avatar:hover{background:linear-gradient(145deg,#5a8dee,#7a5af0)}
+.menu{display:none;position:absolute;top:calc(100% + 10px);right:0;width:min(290px,calc(100vw - 40px));padding:14px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 18px 40px rgba(40,60,120,.25);border:1px solid rgba(20,33,61,.08);z-index:30}
+.menu.open{display:block;animation:pop .16s ease-out}
+.menu-sep{height:1px;background:var(--rule);margin:12px 0}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;width:min(520px,calc(100vw - 28px));margin:0;padding:11px 16px;border-radius:16px;background:rgba(20,33,61,.94);color:#fff;font-size:15px;z-index:40;box-shadow:0 10px 26px rgba(20,33,61,.3)}
+.toast:empty{display:none}
+main{display:grid;gap:12px;margin-top:12px}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(420px,calc(100vw - 28px));display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:26px;z-index:35;box-shadow:0 14px 34px rgba(40,60,120,.22)}
+.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;border-radius:20px;min-height:58px;color:var(--muted);font-size:14px;font-weight:600;transition:background .2s,color .2s,transform .12s,box-shadow .2s}
+.dock button:active{transform:scale(.95)}
+.dock button[aria-current=page]{background:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(20,33,61,.3)}
+.glist{display:grid;gap:10px}
+.gcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 18px;font:inherit;color:inherit;text-align:start;cursor:pointer;width:100%;transition:transform .12s,box-shadow .2s}
+.gcard:active{transform:scale(.98)}
+.gname{font-weight:700;font-size:18px}
+.badge{display:inline-flex;align-items:center;padding:2px 12px;border-radius:999px;background:rgba(20,33,61,.08);font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.acc{overflow:hidden}
+.acc-h{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:12px 16px;border:0;background:transparent;border-radius:22px;font:inherit;font-weight:700;font-size:17px;color:var(--ink);text-align:start}
+.acc-t{flex:1}
+.chev{width:10px;height:10px;border-inline-end:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);transition:transform .25s;margin-inline-end:4px}
+.acc.open .chev{transform:rotate(-135deg)}
+.acc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.acc.open .acc-b{grid-template-rows:1fr}
+.acc-i{overflow:hidden;min-height:0;padding:0 16px;visibility:hidden;transition:visibility 0s .28s}
+.acc.open .acc-i{padding-bottom:16px;visibility:visible;transition-delay:0s}
+.hero{position:relative}
+.gtitle{margin:0 0 10px;font-size:26px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{display:grid;gap:2px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid rgba(20,33,61,.06)}
+.tile b{font-size:18px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(20,33,61,.08)}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:44px;font-weight:600;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
+.seg button[aria-selected=true]{background:var(--ink);color:#fff;box-shadow:0 5px 14px rgba(20,33,61,.28)}
+.panel{min-height:90px}
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.mrow:last-child{border-bottom:0}
+.mname{flex:1;font-weight:500}
+.av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#ffd9c7,#c9dcff);font-weight:700}
+.pill{padding:4px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.pill.get{background:#dff3e8;color:var(--get)}
+.pill.owe{background:#fbe3da;color:var(--owe)}
+.pill.even{background:#e9edf3;color:var(--muted)}
+.ledger{border-top:0}
+.scard,.xcard{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.75);border:1px solid rgba(20,33,61,.07);display:grid;gap:4px}
+.slist,.xlist{display:grid;gap:10px}
+.srow,.xtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.xdesc{font-size:18px}
+.xamt{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.xcard{padding:16px;border-radius:18px;box-shadow:0 6px 16px rgba(70,90,150,.1)}
+.pillbtn{border-radius:999px !important}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+.stat{display:grid;gap:8px;padding:14px;border-radius:20px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.85)}
+.orb{display:inline-block;justify-self:start;padding:6px 14px;border-radius:999px;color:#fff;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 6px 14px rgba(0,0,0,.16)}
+.orb.red{background:linear-gradient(145deg,#ff7a7a,#e2453f)}
+.orb.amber{background:linear-gradient(145deg,#ffb454,#f08a1c)}
+.orb.blue{background:linear-gradient(145deg,#5aa7ff,#2f6fe0)}
+.orb.green{background:linear-gradient(145deg,#4fd18a,#1f9d5c)}
+.llist{display:grid;gap:12px;margin-bottom:12px}
+.lcard{display:grid;gap:6px}
+.sech{margin:0 0 8px;font-size:18px}
+.status{min-height:0}
+@media (min-width:700px){.wrap{max-width:600px}}
 </style>
 </head>
 <body>
@@ -126,6 +205,7 @@ const STR = {
     loanMsg:(b,l,amt,due)=>`${b}, ${l}-কে ${amt} ফেরত দেওয়ার কথা${due ? ' (' + due + ' তারিখে)' : ''}। মনে করিয়ে দিলাম।`,
     setMsg:(f,to,amt)=>`${f}, ${to}-কে ${amt} দিতে হবে। মনে করিয়ে দিলাম।`,
     groupMsg:(n,lines)=>`${n} — হিসাব\n${lines.length ? lines.join('\n') : 'সবার হিসাব মিটে গেছে।'}`,
+    accountLbl:'অ্যাকাউন্ট', localMode:'লোকাল মোড: ডেটা শুধু এই ফোনে আছে', totalSpent:'মোট খরচ', remSettings:'রিমাইন্ডার সেটিং', editBtn:'সম্পাদনা', saveBtn:'সেভ', cancelBtn:'বাতিল',
     loading:'লোড হচ্ছে…', errNet:'সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
     errRate:'অল্প সময়ে অনেকগুলো ইমেইল পাঠানো হয়ে গেছে। প্রায় এক ঘণ্টা পরে আবার চেষ্টা করুন। আগে পাঠানো ইমেইলের লিংক থাকলে সেটাই ব্যবহার করুন।', errLink:'লগইন লিংকটি কাজ করেনি বা মেয়াদ শেষ। নতুন ইমেইল পাঠান।', waitSend:s=>`নতুন ইমেইল পাঠাতে আরও ${s} সেকেন্ড অপেক্ষা করুন।`, linkOk:'লগইন হয়েছে।',
     installHint:'ফোনের হোম স্ক্রিনে যোগ করতে ব্রাউজারের মেনু থেকে "Add to Home screen" বা "Install app" চাপুন। আইফোনে Share বোতাম থেকে "Add to Home Screen"।',
@@ -167,6 +247,7 @@ const STR = {
     loanMsg:(b,l,amt,due)=>`Hi ${b}, a friendly reminder: ${amt} is due to ${l}${due ? ' by ' + due : ''}.`,
     setMsg:(f,to,amt)=>`Hi ${f}, a friendly reminder: ${amt} is due to ${to}.`,
     groupMsg:(n,lines)=>`${n} — balances\n${lines.length ? lines.join('\n') : 'Everyone is settled up.'}`,
+    accountLbl:'Account', localMode:'Local mode: data stays on this phone', totalSpent:'Total spent', remSettings:'Reminder settings', editBtn:'Edit', saveBtn:'Save', cancelBtn:'Cancel',
     loading:'Loading…', errNet:'Connection problem. Check your internet and try again.',
     errRate:'Too many emails were sent in a short time. Try again in about an hour, or use the link from an email you already received.', errLink:'The login link did not work or has expired. Send a new email.', waitSend:s=>`Wait ${s} more seconds before sending another email.`, linkOk:'Logged in.',
     installHint:'To add this to your home screen, use the browser menu: "Add to Home screen" or "Install app". On iPhone use Share, then "Add to Home Screen".',
@@ -211,7 +292,7 @@ const isoToday = () => { const d = dayStart(); return `${d.getFullYear()}-${Stri
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ try { alert(T().storageFull); } catch(_){} } }
 
-let S = Object.assign({lang:'bn', loanTab:'open', view:'groups', groupId:null, openPhoto:null, notified:{}, groups:[], loans:[]}, load() || {});
+let S = Object.assign({lang:'bn', loanTab:'open', open:{}, gTab:'bal', view:'groups', groupId:null, openPhoto:null, notified:{}, groups:[], loans:[]}, load() || {});
 
 /* v1 stored members as plain names; v2 uses member ids so names can repeat and people can log in. */
 function migrate(s){
@@ -231,6 +312,7 @@ migrate(S);
 
 let CD = {groups: [], loans: []};          // cloud data
 let DATA = CLOUD ? CD : S;                 // what the UI shows
+let EDIT_LOAN = null;
 let sb = null, USER = null, AUTH = {step: 'email', email: ''}, BUSY = false, STATUS = '';
 
 /* ---------- money logic ---------- */
@@ -304,6 +386,7 @@ const localApi = {
   async deletePayment(gid, id){ const g = S.groups.find(x => x.id === gid); g.payments = g.payments.filter(x => x.id !== id); save(); },
   async addLoan(l){ S.loans.push({id: uuid(), lender: l.lender, borrower: l.borrower, amount: l.amount, paid: l.paid || 0, due: l.due, note: l.note, phone: l.phone || '', lentOn: l.lentOn || isoToday(), history: l.history || [], mine: true}); save(); },
   async repay(id, amt, date){ const l = S.loans.find(x => x.id === id); const np = Math.min(l.amount, round(l.paid + amt)), d = round(np - l.paid); if (d <= 0) return; l.history = (l.history || []).concat([{date: date || isoToday(), amount: d}]); l.paid = np; save(); },
+  async updateLoan(id, f){ const l = S.loans.find(x => x.id === id); Object.assign(l, f); save(); },
   async settleLoan(id){ const l = S.loans.find(x => x.id === id); const d = round(l.amount - l.paid); if (d > 0) l.history = (l.history || []).concat([{date: isoToday(), amount: d}]); l.paid = l.amount; save(); },
   async deleteLoan(id){ S.loans = S.loans.filter(x => x.id !== id); save(); },
   async photo(gid, e){ return e.photo; }
@@ -352,6 +435,7 @@ const cloudApi = {
   async deletePayment(gid, id){ await q(sb.from('payments').delete().eq('id', id)); },
   async addLoan(l){ await q(sb.from('loans').insert({lender_name: l.lender, borrower_name: l.borrower, amount: l.amount, paid: l.paid || 0, due: l.due || null, note: l.note, phone: l.phone || '', lent_on: l.lentOn || isoToday(), history: l.history || []})); },
   async repay(id, amt, date){ const l = CD.loans.find(x => x.id === id); const np = Math.min(l.amount, round(l.paid + amt)), d = round(np - l.paid); if (d <= 0) return; await q(sb.from('loans').update({paid: np, history: (l.history || []).concat([{date: date || isoToday(), amount: d}])}).eq('id', id)); },
+  async updateLoan(id, f){ await q(sb.from('loans').update({lender_name: f.lender, borrower_name: f.borrower, amount: f.amount, due: f.due || null, lent_on: f.lentOn || isoToday(), phone: f.phone || '', note: f.note || ''}).eq('id', id)); },
   async settleLoan(id){ const l = CD.loans.find(x => x.id === id); const d = round(l.amount - l.paid); await q(sb.from('loans').update({paid: l.amount, history: d > 0 ? (l.history || []).concat([{date: isoToday(), amount: d}]) : (l.history || [])}).eq('id', id)); },
   async deleteLoan(id){ await q(sb.from('loans').delete().eq('id', id)); },
   async photo(gid, e){
@@ -420,102 +504,133 @@ function exportData(){
 /* ---------- views ---------- */
 const nameOf = (g, id) => { const m = g.members.find(x => x.id === id); return m ? m.name : '?'; };
 
+const accOpen = (key, def) => (S.open && key in S.open) ? !!S.open[key] : !!def;
+function acc(key, title, badge, body, def){
+  const o = accOpen(key, def);
+  return `<section class="acc card${o ? ' open' : ''}"><button type="button" class="acc-h" data-act="acc" data-key="${key}" aria-expanded="${o}">
+    <span class="acc-t">${title}</span>${badge ? `<span class="badge">${badge}</span>` : ''}<span class="chev" aria-hidden="true"></span></button>
+    <div class="acc-b"><div class="acc-i">${body}</div></div></section>`;
+}
+const ICON = {
+  groups: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M17 14.2c2.4 0 4.2 1.8 4.2 4.3"/></svg>',
+  loans: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.4"/></svg>',
+  user: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+const logoMark = '<span class="logo" aria-hidden="true">৳</span>';
+
 function header(t){
-  const acct = CLOUD && USER ? `<span class="muted sm">${esc(t.signedIn(USER.email || ''))}</span><button class="ghost sm-btn" data-act="logout">${t.logout}</button>` : '';
-  return `<header>
-    <div><h1>${t.app}</h1><p class="muted">${t.tagline}</p></div>
-    <div class="hbtns">${acct}<button class="ghost sm-btn" data-act="lang">${t.langBtn}</button></div>
+  const email = CLOUD && USER ? esc(USER.email || '') : '';
+  const menu = `<div class="menu" id="acctMenu" role="menu">
+      <p class="muted sm" style="margin:0 0 8px">${CLOUD && USER ? esc(t.signedIn(USER.email || '')) : t.localMode}</p>
+      ${CLOUD && USER ? `<button class="ghost sm-btn" data-act="logout">${t.logout}</button>` : ''}
+      <div class="menu-sep"></div>
+      <p class="sm" style="margin:0 0 6px;font-weight:600">${t.backup}</p>
+      <div class="inline" style="margin:0"><button class="ghost sm-btn" data-act="export">${t.exportBtn}</button>
+      ${CLOUD ? '' : `<label class="btn sm-btn" style="cursor:pointer">${t.importBtn}<input type="file" id="imp" accept="application/json" style="display:none"></label>`}</div>
+      ${CLOUD ? '' : `<p class="muted sm" style="margin:8px 0 0">${t.backupNote}</p>`}
+    </div>`;
+  return `<header class="top card">
+    <div class="brand">${logoMark}<h1>${t.app}</h1></div>
+    <div class="pillbar acct">
+      <button type="button" class="pbtn" data-act="lang" aria-label="${t.langBtn}">${t.langBtn}</button>
+      <span class="pdiv"></span>
+      <button type="button" class="pbtn avatar" data-act="menu" aria-haspopup="true" aria-label="${t.accountLbl}">${email ? esc(email[0].toUpperCase()) : ICON.user}</button>
+      ${menu}
+    </div>
   </header>
-  <div class="status" role="status" aria-live="polite">${esc(STATUS)}</div>
-  <nav class="tabs" aria-label="${t.app}">
-    <button data-act="nav" data-view="groups" ${S.view!=='loans'?'aria-current="page"':''}>${t.groups}</button>
-    <button data-act="nav" data-view="loans" ${S.view==='loans'?'aria-current="page"':''}>${t.loans}</button>
+  <div class="status toast" role="status" aria-live="polite">${esc(STATUS)}</div>`;
+}
+function dock(t){
+  const inLoans = S.view === 'loans';
+  return `<nav class="dock card" aria-label="${t.app}">
+    <button data-act="nav" data-view="groups" ${!inLoans ? 'aria-current="page"' : ''}>${ICON.groups}<span>${t.groups}</span></button>
+    <button data-act="nav" data-view="loans" ${inLoans ? 'aria-current="page"' : ''}>${ICON.loans}<span>${t.loans}</span></button>
   </nav>`;
 }
 
 function authView(t){
   const sent = AUTH.step === 'code';
-  return `<header><div><h1>${t.app}</h1><p class="muted">${t.tagline}</p></div>
-      <div class="hbtns"><button class="ghost sm-btn" data-act="lang">${t.langBtn}</button></div></header>
-    <div class="status" role="status" aria-live="polite">${esc(STATUS)}</div>
-    <h2>${t.loginTitle}</h2><p class="muted" style="margin-bottom:14px">${t.loginNote}</p>
+  return `<header class="top card"><div class="brand">${logoMark}<h1>${t.app}</h1></div>
+      <div class="pillbar"><button type="button" class="pbtn" data-act="lang">${t.langBtn}</button></div></header>
+    <div class="status toast" role="status" aria-live="polite">${esc(STATUS)}</div>
+    <section class="card pad"><h2 style="margin-top:0">${t.loginTitle}</h2><p class="muted" style="margin-bottom:14px">${t.loginNote}</p>
     ${sent ? `<p>${esc(t.codeSent(AUTH.email))}</p>
       <form id="fVerify" class="stack"><label>${t.codeLabel}<input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
       <div class="inline" style="margin:0"><button class="primary">${t.verify}</button><button type="button" class="ghost" data-act="authBack">${t.sendCode}</button></div></form>`
     : `<form id="fEmail" class="stack"><label>${t.emailLabel}<input name="email" type="email" autocomplete="email" required value="${esc(AUTH.email)}"></label>
-      <div><button class="primary">${t.sendCode}</button></div></form>`}`;
+      <div><button class="primary">${t.sendCode}</button></div></form>`}</section>`;
 }
 
 function groupsView(t){
   const list = DATA.groups.length
-    ? DATA.groups.map(g => `<button class="row link" data-act="open" data-id="${g.id}">
-        <span>${esc(g.name)}</span><span class="muted sm">${g.members.length} ${t.members}</span></button>`).join('')
-    : `<p class="muted" style="margin-top:12px">${t.noGroups}</p>`;
-  const join = CLOUD ? `<section><h2>${t.joinTitle}</h2>
-    <form id="fJoin" class="stack"><label>${t.joinCode}<input name="code" autocomplete="off" required></label>
-    <div><button class="primary">${t.joinBtn}</button></div></form></section>` : '';
-  const upload = CLOUD && !S.uploaded && (S.groups.length || S.loans.length) ? `<section><h2>${t.uploadLocal}</h2>
-    <p class="muted" style="margin-bottom:10px">${t.uploadNote}</p><button class="ghost" data-act="upload">${t.uploadLocal}</button></section>` : '';
-  return `<section><div class="ledger">${list}</div></section>
-  <section><h2>${t.newGroup}</h2>
-    <form id="fGroup" class="stack">
+    ? DATA.groups.map(g => `<button class="gcard card" data-act="open" data-id="${g.id}"><span class="gname">${esc(g.name)}</span><span class="badge">${g.members.length} ${t.members}</span></button>`).join('')
+    : `<p class="muted" style="margin:6px 4px">${t.noGroups}</p>`;
+  const none = !DATA.groups.length;
+  const newG = acc('newGroup', t.newGroup, '', `<form id="fGroup" class="stack">
       <label>${t.gName}<input name="name" required></label>
       <label>${CLOUD ? t.gMembersCloud : t.gMembers}<input name="members" required></label>
-      <div><button class="primary">${t.create}</button></div>
-    </form></section>${join}${upload}`;
+      <div><button class="primary">${t.create}</button></div></form>`, none);
+  const join = CLOUD ? acc('join', t.joinTitle, '', `<form id="fJoin" class="stack"><label>${t.joinCode}<input name="code" autocomplete="off" required></label>
+      <div><button class="primary">${t.joinBtn}</button></div></form>`, false) : '';
+  const upload = CLOUD && !S.uploaded && (S.groups.length || S.loans.length) ? acc('upload', t.uploadLocal, '', `<p class="muted" style="margin-bottom:10px">${t.uploadNote}</p><button class="ghost" data-act="upload">${t.uploadLocal}</button>`, false) : '';
+  return `<div class="glist">${list}</div>${newG}${join}${upload}`;
 }
 
 function groupView(t, g){
-  const b = balances(g);
-  const sets = settlements(b);
+  const b = balances(g), sets = settlements(b);
+  const tab = S.gTab === 'pay' ? 'pay' : 'bal';
+  const total = round(g.expenses.reduce((a, e) => a + e.amount, 0));
   const bal = g.members.map(m => {
     const v = round(b[m.id]);
-    const cls = v > 0.005 ? 'get' : v < -0.005 ? 'owe' : '';
+    const cls = v > 0.005 ? 'get' : v < -0.005 ? 'owe' : 'even';
     const label = v > 0.005 ? t.gets : v < -0.005 ? t.owes : t.even;
     const amt = Math.abs(v) > 0.005 ? money(Math.abs(v)) : '';
-    return `<div class="row"><span>${esc(m.name)}</span><span class="amt ${cls}">${label} ${amt}</span></div>`;
+    return `<div class="mrow"><span class="av">${esc((m.name || '?')[0].toUpperCase())}</span><span class="mname">${esc(m.name)}</span><span class="pill ${cls}">${label} ${amt}</span></div>`;
   }).join('');
   const setHtml = sets.length
-    ? sets.map(s => `<div class="row"><span>${t.payLine(esc(nameOf(g, s.from)), esc(nameOf(g, s.to)))}</span>
-        <span class="amt">${money(s.amount)}
-        <button class="ghost sm-btn" data-act="paid" data-from="${s.from}" data-to="${s.to}" data-amount="${s.amount}">${t.paid}</button></span>
-        <span class="act" style="flex-basis:100%;margin-top:0"><a class="btn wa" href="${esc(waLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}" target="_blank" rel="noopener">${t.nudge} · ${t.waBtn}</a><a class="btn" href="${esc(smsLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}">${t.nudge} · ${t.smsBtn}</a></span></div>`).join('')
+    ? sets.map(s => `<div class="scard">
+        <div class="srow"><span>${t.payLine(esc(nameOf(g, s.from)), esc(nameOf(g, s.to)))}</span><span class="amt">${money(s.amount)}</span></div>
+        <div class="act"><button class="primary sm-btn pillbtn" data-act="paid" data-from="${s.from}" data-to="${s.to}" data-amount="${s.amount}">${t.paid}</button>
+        <a class="btn wa" href="${esc(waLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}" target="_blank" rel="noopener">${t.nudge} · ${t.waBtn}</a>
+        <a class="btn" href="${esc(smsLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}">${t.nudge} · ${t.smsBtn}</a></div></div>`).join('')
     : `<p class="muted">${t.noSettle}</p>`;
+  const sumLines = sets.map(x => `${nameOf(g, x.from)} → ${nameOf(g, x.to)}: ${money(x.amount)}`);
+  const groupWa = sets.length ? `<div class="act"><a class="btn wa" href="${esc(waLink('', t.groupMsg(g.name, sumLines)))}" target="_blank" rel="noopener">${t.waGroup}</a></div>` : '';
+  const allSettled = g.expenses.length && g.members.every(m => Math.abs(round(b[m.id])) < 0.005);
+  const lastPay = g.payments.length ? g.payments[g.payments.length - 1].date : '';
+  const settledNote = allSettled && lastPay ? `<p class="notice get">${t.settledOn(fmtDate(lastPay))}</p>` : '';
   const exp = g.expenses.length
-    ? g.expenses.slice().reverse().map(e => `<div class="row">
-        <span><strong>${esc(e.desc)}</strong><br><span class="muted sm">${esc(nameOf(g, e.payer))} ${t.paidBy} · ${e.shares.length} ${t.sharedAmong}${e.splits ? `<br>${t.splitDetail}: ${e.shares.map(id => esc(nameOf(g, id)) + ' ' + money(e.splits[id] || 0)).join(' · ')}` : ''}</span></span>
-        <span class="amt">${money(e.amount)} ${e.photo ? `<button class="ghost sm-btn" data-act="photo" data-id="${e.id}">${S.openPhoto === e.id ? t.hideReceipt : t.viewReceipt}</button> ` : ''}<button class="ghost sm-btn" data-act="delExp" data-id="${e.id}">${t.delete}</button></span>
-        ${e.photo && S.openPhoto === e.id ? `<div style="flex-basis:100%" data-photo-slot="${e.id}"></div>` : ''}</div>`).join('')
+    ? g.expenses.slice().reverse().map(e => `<div class="xcard">
+        <div class="xtop"><strong class="xdesc">${esc(e.desc)}</strong><span class="xamt">${money(e.amount)}</span></div>
+        <div class="muted sm">${esc(nameOf(g, e.payer))} ${t.paidBy} · ${e.shares.length} ${t.sharedAmong}</div>
+        ${e.splits ? `<div class="muted sm">${t.splitDetail}: ${e.shares.map(id => esc(nameOf(g, id)) + ' ' + money(e.splits[id] || 0)).join(' · ')}</div>` : ''}
+        <div class="act">${e.photo ? `<button class="ghost sm-btn pillbtn" data-act="photo" data-id="${e.id}">${S.openPhoto === e.id ? t.hideReceipt : t.viewReceipt}</button>` : ''}<button class="ghost sm-btn pillbtn" data-act="delExp" data-id="${e.id}">${t.delete}</button></div>
+        ${e.photo && S.openPhoto === e.id ? `<div data-photo-slot="${e.id}"></div>` : ''}</div>`).join('')
     : `<p class="muted">${t.noExp}</p>`;
   const checks = g.members.map(m => `<div class="shareRow"><label class="chip"><input type="checkbox" name="share" value="${m.id}" checked>${esc(m.name)}</label><input class="splitamt" type="number" step="0.01" min="0" name="amt_${m.id}" aria-label="${esc(m.name)}" inputmode="decimal"></div>`).join('');
   const meId = (g.members.find(m => m.mine) || g.members[0] || {}).id;
   const payerChips = g.members.map(m => `<label class="chip"><input type="radio" name="payer" value="${m.id}"${m.id === meId ? ' checked' : ''}>${esc(m.name)}</label>`).join('');
-  const sumLines = sets.map(x => `${nameOf(g, x.from)} → ${nameOf(g, x.to)}: ${money(x.amount)}`);
-  const groupWa = `<div class="act"><a class="btn wa" href="${esc(waLink('', t.groupMsg(g.name, sumLines)))}" target="_blank" rel="noopener">${t.waGroup}</a></div>`;
-  const hist = g.payments.length
-    ? g.payments.slice().reverse().map(p => `<div class="row"><span><strong>${t.gaveLine(esc(nameOf(g, p.from)), esc(nameOf(g, p.to)))}</strong><br><span class="muted sm">${p.date ? fmtDate(p.date) : ''}</span></span><span class="amt">${money(p.amount)} <button class="ghost sm-btn" data-act="delPay" data-id="${p.id}">${t.delete}</button></span></div>`).join('')
-    : `<p class="muted">${t.noPayments}</p>`;
-  const allSettled = g.expenses.length && g.members.every(m => Math.abs(round(b[m.id])) < 0.005);
-  const lastPay = g.payments.length ? g.payments[g.payments.length - 1].date : '';
-  const settledNote = allSettled && lastPay ? `<p class="notice">${t.settledOn(fmtDate(lastPay))}</p>` : '';
   const options = g.members.map(m => `<option value="${m.id}"${m.mine ? ' selected' : ''}>${esc(m.name)}</option>`).join('');
-  const memberRows = g.members.map(m => `<div class="row"><span>${esc(m.name)}</span>${CLOUD ? (m.claimed ? `<span class="muted sm">${t.inApp}</span>` : `<span class="sm">${t.inviteCode}: <span class="code">${esc(m.invite)}</span></span>`) : ''}</div>`).join('');
-  return `<div class="toolbar"><button class="ghost sm-btn" data-act="nav" data-view="groups">${t.back}</button>
-      ${g.mine ? `<button class="ghost sm-btn" data-act="delGroup" data-id="${g.id}">${t.delGroup}</button>` : ''}</div>
-    <h1 style="margin-top:18px">${esc(g.name)}</h1>
+  const hist = g.payments.length
+    ? g.payments.slice().reverse().map(p => `<div class="xcard"><div class="xtop"><strong>${t.gaveLine(esc(nameOf(g, p.from)), esc(nameOf(g, p.to)))}</strong><span class="xamt">${money(p.amount)}</span></div>
+        <div class="muted sm">${p.date ? fmtDate(p.date) : ''}</div><div class="act"><button class="ghost sm-btn pillbtn" data-act="delPay" data-id="${p.id}">${t.delete}</button></div></div>`).join('')
+    : `<p class="muted">${t.noPayments}</p>`;
+  const memberRows = g.members.map(m => `<div class="mrow"><span class="av">${esc((m.name || '?')[0].toUpperCase())}</span><span class="mname">${esc(m.name)}</span>${CLOUD ? (m.claimed ? `<span class="muted sm">${t.inApp}</span>` : `<span class="sm">${t.inviteCode}: <span class="code">${esc(m.invite)}</span></span>`) : ''}</div>`).join('');
 
-    <h2>${t.balances}</h2>
-    <div class="ledger">${bal}</div>
-
-    <h2>${t.settle}</h2>
-    <div class="ledger">${setHtml}</div>
-    ${sets.length ? groupWa : ''}
-
-    ${settledNote}
-    <h2>${t.payHistory}</h2>
-    <div class="ledger">${hist}</div>
-    <form id="fPay" class="stack" data-group="${g.id}">
-      <h2>${t.recordPay}</h2>
+  const expBody = `<div class="xlist">${exp}</div>`;
+  const newExp = `<form id="fExp" class="stack" data-group="${g.id}">
+      <label>${t.desc}<input name="desc" required></label>
+      <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal"></label>
+      <fieldset><legend>${t.payer}</legend><div class="chips">${payerChips}</div></fieldset>
+      <fieldset><legend>${t.sharedBy}</legend>
+        <div class="chips" style="flex:1 1 100%"><label class="chip"><input type="radio" name="mode" value="equal" checked>${t.splitEqual}</label><label class="chip"><input type="radio" name="mode" value="custom">${t.splitCustom}</label></div>
+        <div class="chips" style="flex:1 1 100%;align-items:center">${checks}<button type="button" class="ghost sm-btn pillbtn" data-act="shareAll">${t.shareAll}</button><button type="button" class="ghost sm-btn pillbtn" data-act="shareNone">${t.shareNone}</button></div><p class="muted sm shareRow" data-split-left role="status"></p></fieldset>
+      <label>${t.receipt}<input name="photo" type="file" accept="image/*"></label>
+      <div><button class="primary">${t.add}</button></div>
+    </form>`;
+  const payBody = `<div class="xlist">${hist}</div>
+    <form id="fPay" class="stack" data-group="${g.id}" style="margin-top:12px">
       <div class="fields">
         <label>${t.payFrom}<select name="from">${options}</select></label>
         <label>${t.payTo}<select name="to">${g.members.map((m, i) => `<option value="${m.id}"${i === 1 ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
@@ -525,32 +640,27 @@ function groupView(t, g){
         <label>${t.payDate}<input name="date" type="date" value="${isoToday()}" required></label>
       </div>
       <div><button class="primary">${t.payAdd}</button></div>
-    </form>
-
-    <h2>${t.expenses}</h2>
-    <div class="ledger">${exp}</div>
-
-    <h2>${t.addExpense}</h2>
-    <form id="fExp" class="stack" data-group="${g.id}">
-      <label>${t.desc}<input name="desc" required></label>
-      <div class="fields">
-        <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required></label>
-        </div>
-      <fieldset><legend>${t.payer}</legend><div class="chips">${payerChips}</div></fieldset>
-      <fieldset><legend>${t.sharedBy}</legend>
-        <div class="chips" style="flex:1 1 100%"><label class="chip"><input type="radio" name="mode" value="equal" checked>${t.splitEqual}</label><label class="chip"><input type="radio" name="mode" value="custom">${t.splitCustom}</label></div>
-        <div class="chips" style="flex:1 1 100%;align-items:center">${checks}<button type="button" class="ghost sm-btn" data-act="shareAll" style="border-radius:999px">${t.shareAll}</button><button type="button" class="ghost sm-btn" data-act="shareNone" style="border-radius:999px">${t.shareNone}</button></div><p class="muted sm shareRow" data-split-left role="status"></p></fieldset>
-      <label>${t.receipt}<input name="photo" type="file" accept="image/*"></label>
-      <div><button class="primary">${t.add}</button></div>
-    </form>
-
-    <h2>${t.membersTitle}</h2>
-    <div class="ledger">${memberRows}</div>
-    ${CLOUD ? `<p class="muted sm" style="margin-top:8px">${t.inviteHelp}</p>` : ''}
+    </form>`;
+  const memBody = `<div class="mlist">${memberRows}</div>
+    ${CLOUD ? `<p class="muted sm" style="margin:8px 0">${t.inviteHelp}</p>` : ''}
     <form id="fMember" class="inline" data-group="${g.id}">
       <input name="name" aria-label="${t.memberName}" placeholder="${t.memberName}" required style="width:220px">
       <button class="primary">${t.addMember}</button>
     </form>`;
+  return `<div class="toolbar"><button class="ghost sm-btn pillbtn" data-act="nav" data-view="groups">${ICON.back} ${t.back}</button>
+      ${g.mine ? `<button class="ghost sm-btn pillbtn" data-act="delGroup" data-id="${g.id}">${t.delGroup}</button>` : ''}</div>
+    <section class="hero card pad"><h2 class="gtitle">${esc(g.name)}</h2>
+      <div class="tiles"><div class="tile"><span class="muted sm">${t.totalSpent}</span><b>${money(total)}</b></div>
+      <div class="tile"><span class="muted sm">${t.expenses}</span><b>${g.expenses.length}</b></div>
+      <div class="tile"><span class="muted sm">${t.membersTitle}</span><b>${g.members.length}</b></div></div></section>
+    <div class="seg" role="tablist">
+      <button role="tab" data-act="gtab" data-tab="bal" aria-selected="${tab === 'bal'}">${t.balances}</button>
+      <button role="tab" data-act="gtab" data-tab="pay" aria-selected="${tab === 'pay'}">${t.settle}</button></div>
+    <section class="card pad panel">${tab === 'bal' ? `<div class="ledger">${bal}</div>` : `${settledNote}<div class="slist">${setHtml}</div>${groupWa}`}</section>
+    ${acc('expList', t.expenses, `${g.expenses.length} · ${money(total)}`, expBody, true)}
+    ${acc('newExp', t.addExpense, '', newExp, false)}
+    ${acc('payRec', t.recordPay, g.payments.length ? String(g.payments.length) : '', payBody, false)}
+    ${acc('members', t.membersTitle, String(g.members.length), memBody, false)}`;
 }
 
 function loansView(t){
@@ -564,8 +674,10 @@ function loansView(t){
   const notifBlock = !notifSupported() ? `<p class="muted sm">${t.notifyUnsupported}</p>`
     : Notification.permission === 'granted' ? `<p class="muted sm">${t.notifyEnabled}</p>`
     : Notification.permission === 'denied' ? `<p class="muted sm">${t.notifyDenied}</p>`
-    : `<button class="ghost sm-btn" data-act="notify">${t.notifyOn}</button>`;
+    : `<button class="ghost sm-btn pillbtn" data-act="notify">${t.notifyOn}</button>`;
   const installBlock = isStandalone() ? '' : `<p class="muted sm" style="margin-top:8px">${t.installHint}</p>`;
+  const pushBlock = (CLOUD && USER && window.HisabPush && HisabPush.supported() && CFG.vapidPublicKey)
+    ? (HisabPush.isOn() ? `<p class="muted sm">${t.pushEnabled}</p>` : `<button class="ghost sm-btn pillbtn" data-act="pushOn">${t.pushOn}</button>`) : '';
   const tab = ['all', 'open', 'soon', 'late', 'done'].includes(S.loanTab) ? S.loanTab : 'open';
   const byDue = (a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : 1;
   const list = tab === 'all' ? all.slice().sort((a, b) => (isOpen(b) - isOpen(a)) || byDue(a, b))
@@ -574,6 +686,12 @@ function loansView(t){
   const tabs = [['open', t.tabOpen, open.length], ['soon', t.tabSoon, next.length], ['late', t.tabLate, late.length], ['done', t.tabDone, all.length - open.length], ['all', t.tabAll, all.length]]
     .map(([k, label, n]) => `<label class="chip tab"><input type="radio" name="loanTab" value="${k}" data-act="loanTab"${tab === k ? ' checked' : ''}>${label} · ${n}</label>`).join('');
   const rows = list.length ? list.map(l => {
+    if (EDIT_LOAN === l.id && l.mine) return `<div class="lcard card pad"><form class="stack" data-loanedit="${l.id}">
+        <div class="fields"><label>${t.lender}<input name="lender" required value="${esc(l.lender)}"></label><label>${t.borrower}<input name="borrower" required value="${esc(l.borrower)}"></label></div>
+        <div class="fields"><label>${t.amount}<input name="amount" type="number" step="0.01" min="${l.paid || 0.01}" required value="${l.amount}" inputmode="decimal"></label><label>${t.due}<input name="due" type="date" value="${esc(l.due || '')}"></label></div>
+        <div class="fields"><label>${t.lentOn}<input name="lentOn" type="date" value="${esc(l.lentOn || '')}"></label><label>${t.phone}<input name="phone" type="tel" inputmode="tel" value="${esc(l.phone || '')}" placeholder="${t.phonePh}"></label></div>
+        <label>${t.note}<input name="note" value="${esc(l.note || '')}"></label>
+        <div class="inline" style="margin:0"><button class="primary">${t.saveBtn}</button><button type="button" class="ghost" data-act="loanEditCancel">${t.cancelBtn}</button></div></form></div>`;
     const r = rem(l), done = r <= 0.005, days = l.due ? Math.round(daysUntil(l.due)) : null;
     const when = done || days === null ? '' : days < 0 ? `<span class="owe">${t.daysLate(-days)}</span>` : days === 0 ? `<span class="owe">${t.dueToday}</span>` : days <= 3 ? `<span class="owe">${t.daysLeft(days)}</span>` : `<span>${t.daysLeft(days)}</span>`;
     const pct = Math.max(0, Math.min(100, Math.round(l.paid / l.amount * 100)));
@@ -584,16 +702,17 @@ function loansView(t){
         ${l.phone ? `<a class="btn" href="${esc(telLink(l.phone))}">${t.callBtn}</a>` : ''}
         <a class="btn" href="${esc(smsLink(l.phone, msg))}">${t.smsBtn}</a></div>`;
     const actions = !l.mine ? `<div class="sm muted">${t.viewOnly}</div>`
-      : done ? `<div class="inline"><button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button></div>`
+      : done ? `<div class="inline"><button type="button" class="ghost sm-btn pillbtn" data-act="loanEdit" data-id="${l.id}">${t.editBtn}</button><button type="button" class="ghost sm-btn pillbtn" data-act="loanDel" data-id="${l.id}">${t.delete}</button></div>`
       : `<form class="inline" data-loan="${l.id}">
         <input name="amt" type="number" step="0.01" min="0.01" max="${r}" aria-label="${t.payAmt}" placeholder="${t.payAmt}" required inputmode="decimal">
         <input name="date" type="date" value="${isoToday()}" aria-label="${t.repaidOn}" required>
-        <button class="primary sm-btn">${t.payBtn}</button>
-        <button type="button" class="ghost sm-btn" data-act="loanDone" data-id="${l.id}">${t.settledBtn}</button>
-        <button type="button" class="ghost sm-btn" data-act="loanDel" data-id="${l.id}">${t.delete}</button>
+        <button class="primary sm-btn pillbtn">${t.payBtn}</button>
+        <button type="button" class="ghost sm-btn pillbtn" data-act="loanDone" data-id="${l.id}">${t.settledBtn}</button>
+        <button type="button" class="ghost sm-btn pillbtn" data-act="loanEdit" data-id="${l.id}">${t.editBtn}</button>
+        <button type="button" class="ghost sm-btn pillbtn" data-act="loanDel" data-id="${l.id}">${t.delete}</button>
       </form>`;
-    return `<div class="row block">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>${t.payLine(esc(l.borrower), esc(l.lender))}</strong>
+    return `<div class="lcard card pad">
+      <div class="xtop"><strong>${t.payLine(esc(l.borrower), esc(l.lender))}</strong>
         <span class="amt ${done ? 'get' : 'owe'}">${done ? t.settledBtn : money(r)}</span></div>
       <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <div class="meta sm muted"><span>${money(l.paid)} / ${money(l.amount)}</span>
@@ -603,22 +722,8 @@ function loansView(t){
       ${l.note ? `<div class="sm muted">${esc(l.note)}</div>` : ''}
       ${hist}${contact}${actions}
     </div>`;
-  }).join('') : `<p class="muted">${all.length ? t.noMatch : t.noLoans}</p>`;
-  const pushBlock = (CLOUD && USER && window.HisabPush && HisabPush.supported() && CFG.vapidPublicKey)
-    ? (HisabPush.isOn() ? `<p class="muted sm">${t.pushEnabled}</p>` : `<button class="ghost sm-btn" data-act="pushOn">${t.pushOn}</button>`) : '';
-  return `<div style="margin-top:14px">${notifBlock}${pushBlock}${installBlock}</div>
-    <div class="stats">
-      <div class="stat"><span class="muted sm">${t.sumOpen}</span><b class="owe">${money(sum(open))}</b></div>
-      <div class="stat"><span class="muted sm">${t.sumLate}</span><b class="owe">${money(sum(late))}</b></div>
-      <div class="stat"><span class="muted sm">${t.sumNext}</span><b>${money(sum(next))}</b></div>
-      <div class="stat"><span class="muted sm">${t.sumDone}</span><b class="get">${money(round(all.reduce((x, l) => x + l.paid, 0)))}</b></div>
-    </div>
-    ${notices ? `<h2>${t.reminders}</h2>${notices}` : ''}
-    <h2>${t.loans}</h2>
-    <div class="chips" role="radiogroup" style="margin-bottom:10px">${tabs}</div>
-    <div class="ledger">${rows}</div>
-    <h2>${t.newLoan}</h2>
-    <form id="fLoan" class="stack">
+  }).join('') : `<p class="muted" style="margin:6px 4px">${all.length ? t.noMatch : t.noLoans}</p>`;
+  const newLoan = `<form id="fLoan" class="stack">
       <div class="fields">
         <label>${t.lender}<input name="lender" required></label>
         <label>${t.borrower}<input name="borrower" required></label>
@@ -635,18 +740,17 @@ function loansView(t){
       <label>${t.note}<input name="note"></label>
       <div><button class="primary">${t.addLoan}</button></div>
     </form>`;
-}
-
-function footer(t){
-  if (CLOUD) return '';
-  return `<h2>${t.backup}</h2>
-    <div class="inline"><button class="ghost sm-btn" data-act="export">${t.exportBtn}</button>
-    <label class="check">${t.importBtn}<input type="file" id="imp" accept="application/json"></label></div>
-    <p class="muted sm">${t.backupNote}</p>`;
-}
-
-function footerCloud(t){
-  return CLOUD ? `<h2>${t.backup}</h2><div class="inline"><button class="ghost sm-btn" data-act="export">${t.exportBtn}</button></div>` : '';
+  return `<div class="stats">
+      <div class="stat card"><span class="muted sm">${t.sumOpen}</span><b class="orb red">${money(sum(open))}</b></div>
+      <div class="stat card"><span class="muted sm">${t.sumLate}</span><b class="orb amber">${money(sum(late))}</b></div>
+      <div class="stat card"><span class="muted sm">${t.sumNext}</span><b class="orb blue">${money(sum(next))}</b></div>
+      <div class="stat card"><span class="muted sm">${t.sumDone}</span><b class="orb green">${money(round(all.reduce((x, l) => x + l.paid, 0)))}</b></div>
+    </div>
+    ${notices ? `<section class="card pad" style="margin-top:12px"><h2 class="sech">${t.reminders}</h2>${notices}</section>` : ''}
+    <div class="chips" role="radiogroup" style="margin:16px 0 10px">${tabs}</div>
+    <div class="llist">${rows}</div>
+    ${acc('newLoan', t.newLoan, '', newLoan, false)}
+    ${acc('remSet', t.remSettings, '', `${notifBlock}${pushBlock ? `<div style="margin-top:8px">${pushBlock}</div>` : ''}${installBlock}`, false)}`;
 }
 
 function render(){
@@ -654,16 +758,19 @@ function render(){
   document.documentElement.lang = S.lang === 'bn' ? 'bn' : 'en';
   document.title = t.app;
   const root = document.getElementById('app');
-  if (CLOUD && !USER) { root.innerHTML = authView(t); return; }
+  if (CLOUD && !USER) { root.innerHTML = authView(t); toastTimer(); return; }
   let body;
   if (S.view === 'loans') body = loansView(t);
   else if (S.view === 'group') {
     const g = DATA.groups.find(x => x.id === S.groupId);
     body = g ? groupView(t, g) : groupsView(t);
   } else body = groupsView(t);
-  root.innerHTML = header(t) + body + footer(t) + footerCloud(t);
+  root.innerHTML = header(t) + `<main>${body}</main>` + dock(t);
+  toastTimer();
   fillPhotos();
 }
+let TOAST_T = null;
+function toastTimer(){ clearTimeout(TOAST_T); if (STATUS) TOAST_T = setTimeout(() => { STATUS = ''; const el = document.querySelector('.status'); if (el) el.textContent = ''; }, 8000); }
 
 async function fillPhotos(){
   const g = DATA.groups.find(x => x.id === S.groupId);
@@ -695,19 +802,25 @@ async function run(fn){
 }
 
 document.addEventListener('click', e => {
+  if (!e.target.closest('.acct')) { const mm = document.getElementById('acctMenu'); if (mm) mm.classList.remove('open'); }
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const t = T(), a = el.dataset.act, gid = S.groupId;
   if (a === 'notify') { Notification.requestPermission().then(() => { checkReminders(); render(); }); return; }
   if (a === 'pushOn') { run(async () => { try { const r = await HisabPush.enable(sb, USER, CFG.vapidPublicKey); STATUS = r === 'ok' ? t.pushEnabled : t.pushDenied; } catch (err) { console.error(err); STATUS = t.pushErr; } }); return; }
   if (a === 'export') { exportData(); return; }
-  if (a === 'lang') { S.lang = S.lang === 'bn' ? 'en' : 'bn'; save(); render(); return; }
+  if (a === 'lang') { const m0 = document.getElementById('acctMenu'); if (m0) m0.classList.remove('open'); S.lang = S.lang === 'bn' ? 'en' : 'bn'; save(); render(); return; }
   if (a === 'nav') { S.view = el.dataset.view; S.groupId = null; S.openPhoto = null; save(); render(); return; }
   if (a === 'open') { S.view = 'group'; S.groupId = el.dataset.id; save(); render(); return; }
   if (a === 'photo') { S.openPhoto = S.openPhoto === el.dataset.id ? null : el.dataset.id; save(); render(); return; }
   if (a === 'authBack') { AUTH.step = 'email'; render(); return; }
   if (a === 'logout') { sb.auth.signOut().catch(() => { STATUS = t.errNet; render(); }); return; }
   if (a === 'delGroup') { if (!confirm(t.confirmGroup)) return; run(async () => { await api.deleteGroup(el.dataset.id); S.view = 'groups'; S.groupId = null; save(); }); return; }
+  if (a === 'menu') { const m = document.getElementById('acctMenu'); if (m) m.classList.toggle('open'); return; }
+  if (a === 'acc') { const sec = el.closest('.acc'), o = !sec.classList.contains('open'); sec.classList.toggle('open', o); el.setAttribute('aria-expanded', String(o)); S.open = S.open || {}; S.open[el.dataset.key] = o; save(); return; }
+  if (a === 'gtab') { S.gTab = el.dataset.tab; save(); render(); return; }
+  if (a === 'loanEdit') { EDIT_LOAN = el.dataset.id; render(); return; }
+  if (a === 'loanEditCancel') { EDIT_LOAN = null; render(); return; }
   if (a === 'loanTab') { S.loanTab = el.value; save(); render(); return; }
   if (a === 'shareAll' || a === 'shareNone') { const fx = document.getElementById('fExp'); if (fx) { fx.querySelectorAll('[name=share]').forEach(c => { c.checked = a === 'shareAll'; }); if (fx.dataset.mode === 'custom') splitSync(fx, true); } return; }
   if (a === 'delPay') { if (!confirm(t.confirmPay)) return; run(() => api.deletePayment(gid, el.dataset.id)); return; }
@@ -789,6 +902,14 @@ document.addEventListener('submit', e => {
     const paid0 = round(parseFloat(d.get('paid0')) || 0), lentOn = String(d.get('lentOn') || isoToday());
     if (paid0 < 0 || paid0 > amount) { STATUS = t.errLoan; render(); return; }
     run(() => api.addLoan({lender, borrower, amount, paid: paid0, history: paid0 > 0 ? [{date: lentOn, amount: paid0}] : [], lentOn, phone: String(d.get('phone') || '').trim(), due: String(d.get('due') || ''), note: String(d.get('note') || '').trim()}));
+    return;
+  }
+  if (f.dataset.loanedit) {
+    const l = DATA.loans.find(x => x.id === f.dataset.loanedit), amount = round(parseFloat(d.get('amount')));
+    const lender = String(d.get('lender')).trim(), borrower = String(d.get('borrower')).trim();
+    if (!l || !lender || !borrower || !(amount > 0) || amount < l.paid - 0.005) { STATUS = t.errLoan; render(); return; }
+    const fields = {lender, borrower, amount, due: String(d.get('due') || ''), lentOn: String(d.get('lentOn') || ''), phone: String(d.get('phone') || '').trim(), note: String(d.get('note') || '').trim()};
+    run(async () => { await api.updateLoan(f.dataset.loanedit, fields); EDIT_LOAN = null; });
     return;
   }
   if (f.dataset.loan) {

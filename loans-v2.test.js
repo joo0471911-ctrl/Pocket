@@ -1,4 +1,5 @@
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'); const assert = require('assert');
+async function openAcc(p, key) { const b = p.locator(`[data-key=${key}]`); if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click(); }
 const today = new Date(); const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 const SEED = { lang: 'en', view: 'loans', groups: [], loans: [
@@ -10,10 +11,10 @@ const SEED = { lang: 'en', view: 'loans', groups: [], loans: [
   await new Promise(r => setTimeout(r, 800));
   const browser = await chromium.launch(); let failed = 0;
   const check = async (n, f) => { try { await f(); console.log('PASS', n); } catch (e) { failed++; console.log('FAIL', n, e.message); } };
-  const p = await (await browser.newContext()).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+  const p = await (await browser.newContext()).newPage(); p.setDefaultTimeout(6000); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.addInitScript(v => { if (!localStorage.getItem('hisab-nikash-v1')) localStorage.setItem('hisab-nikash-v1', JSON.stringify(v)); }, SEED);
   await p.goto('http://127.0.0.1:8127/index.html');
-  const led = () => p.locator('.ledger').first().innerText(); const stats = () => p.locator('.stats').innerText();
+  const led = () => p.locator('.llist').first().innerText(); const stats = () => p.locator('.stats').innerText();
   await check('summary: outstanding 2,500; overdue 1,000; upcoming 1,500; repaid 800', async () => {
     const s = await stats(); assert(s.includes('2,500') && s.includes('1,000') && s.includes('1,500') && s.includes('800'), s); });
   await check('tabs filter past/present/future', async () => {
@@ -36,14 +37,14 @@ const SEED = { lang: 'en', view: 'loans', groups: [], loans: [
     await p.fill('[data-loan] input[name=amt]', '700'); await p.fill('[data-loan] input[name=date]', '2026-11-20'); await p.click('[data-loan] button.primary');
     await p.waitForFunction(() => document.body.innerText.includes('1,200'));
     const t = await led(); assert(t.includes('20 Nov 2026') || t.includes('Nov 20, 2026'), t); assert(await p.locator('.hist li').count() === 2); });
-  await check('new past loan with already-repaid amount and phone', async () => {
+  await check('new past loan with already-repaid amount and phone', async () => { await openAcc(p, 'newLoan');
     await p.fill('#fLoan [name=lender]', 'Me'); await p.fill('#fLoan [name=borrower]', 'Rafi'); await p.fill('#fLoan [name=amount]', '5000'); await p.fill('#fLoan [name=paid0]', '2000');
     await p.fill('#fLoan [name=lentOn]', '2026-10-01'); await p.fill('#fLoan [name=phone]', '+966501234567'); await p.click('#fLoan button.primary');
     await p.click('.chip.tab:has(input[value=all])'); await p.waitForSelector('text=Rafi');
     const l = await p.evaluate(() => JSON.parse(localStorage.getItem('hisab-nikash-v1')).loans.find(x => x.borrower === 'Rafi'));
     assert.equal(l.paid, 2000); assert.equal(l.history[0].date, '2026-10-01'); assert.equal(l.phone, '+966501234567');
     assert((await p.locator('a.wa[href^="https://wa.me/966501234567"]').count()) >= 1); });
-  await check('overpaid-already rejected', async () => {
+  await check('overpaid-already rejected', async () => { await openAcc(p, 'newLoan');
     await p.fill('#fLoan [name=lender]', 'Me'); await p.fill('#fLoan [name=borrower]', 'Bad'); await p.fill('#fLoan [name=amount]', '100'); await p.fill('#fLoan [name=paid0]', '500'); await p.click('#fLoan button.primary');
     await p.waitForTimeout(400);
     const n = await p.evaluate(() => JSON.parse(localStorage.getItem('hisab-nikash-v1')).loans.filter(x => x.borrower === 'Bad').length); assert.equal(n, 0); });
