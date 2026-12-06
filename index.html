@@ -166,6 +166,23 @@ main{display:grid;gap:12px;margin-top:12px}
 .sech{margin:0 0 8px;font-size:18px}
 .status{min-height:0}
 @media (min-width:700px){.wrap{max-width:600px}}
+
+/* compact settlement rows + tighter tiles */
+.scard{padding:10px 12px;gap:8px}
+.srow{flex-wrap:nowrap;align-items:center}
+.sline{font-weight:600;min-width:0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.trio>*{display:flex;align-items:center;justify-content:center;min-height:38px;padding:4px 6px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;white-space:nowrap;transition:transform .12s,background .15s}
+.trio>*:active{transform:scale(.95)}
+.trio .t-paid{background:var(--ink);color:#fff}
+.trio .t-wa{border-color:#1F7A4D;color:#1F7A4D}
+.slist{gap:8px}
+.hero{padding:12px 14px}
+.gtitle{font-size:22px;margin-bottom:8px}
+.tiles{gap:6px}
+.tile{padding:8px 10px;gap:0;min-width:0}
+.tile .sm{font-size:12.5px;line-height:1.3}
+.tile b{font-size:16px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -205,7 +222,7 @@ const STR = {
     loanMsg:(b,l,amt,due)=>`${b}, ${l}-কে ${amt} ফেরত দেওয়ার কথা${due ? ' (' + due + ' তারিখে)' : ''}। মনে করিয়ে দিলাম।`,
     setMsg:(f,to,amt)=>`${f}, ${to}-কে ${amt} দিতে হবে। মনে করিয়ে দিলাম।`,
     groupMsg:(n,lines)=>`${n} — হিসাব\n${lines.length ? lines.join('\n') : 'সবার হিসাব মিটে গেছে।'}`,
-    accountLbl:'অ্যাকাউন্ট', localMode:'লোকাল মোড: ডেটা শুধু এই ফোনে আছে', totalSpent:'মোট খরচ', remSettings:'রিমাইন্ডার সেটিং', editBtn:'সম্পাদনা', saveBtn:'সেভ', cancelBtn:'বাতিল',
+    accountLbl:'অ্যাকাউন্ট', localMode:'লোকাল মোড: ডেটা শুধু এই ফোনে আছে', totalSpent:'মোট খরচ', remSettings:'রিমাইন্ডার সেটিং', paidShort:'পরিশোধ', editBtn:'সম্পাদনা', saveBtn:'সেভ', cancelBtn:'বাতিল',
     loading:'লোড হচ্ছে…', errNet:'সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
     errRate:'অল্প সময়ে অনেকগুলো ইমেইল পাঠানো হয়ে গেছে। প্রায় এক ঘণ্টা পরে আবার চেষ্টা করুন। আগে পাঠানো ইমেইলের লিংক থাকলে সেটাই ব্যবহার করুন।', errLink:'লগইন লিংকটি কাজ করেনি বা মেয়াদ শেষ। নতুন ইমেইল পাঠান।', waitSend:s=>`নতুন ইমেইল পাঠাতে আরও ${s} সেকেন্ড অপেক্ষা করুন।`, linkOk:'লগইন হয়েছে।',
     installHint:'ফোনের হোম স্ক্রিনে যোগ করতে ব্রাউজারের মেনু থেকে "Add to Home screen" বা "Install app" চাপুন। আইফোনে Share বোতাম থেকে "Add to Home Screen"।',
@@ -247,7 +264,7 @@ const STR = {
     loanMsg:(b,l,amt,due)=>`Hi ${b}, a friendly reminder: ${amt} is due to ${l}${due ? ' by ' + due : ''}.`,
     setMsg:(f,to,amt)=>`Hi ${f}, a friendly reminder: ${amt} is due to ${to}.`,
     groupMsg:(n,lines)=>`${n} — balances\n${lines.length ? lines.join('\n') : 'Everyone is settled up.'}`,
-    accountLbl:'Account', localMode:'Local mode: data stays on this phone', totalSpent:'Total spent', remSettings:'Reminder settings', editBtn:'Edit', saveBtn:'Save', cancelBtn:'Cancel',
+    accountLbl:'Account', localMode:'Local mode: data stays on this phone', totalSpent:'Total spent', remSettings:'Reminder settings', paidShort:'Paid', editBtn:'Edit', saveBtn:'Save', cancelBtn:'Cancel',
     loading:'Loading…', errNet:'Connection problem. Check your internet and try again.',
     errRate:'Too many emails were sent in a short time. Try again in about an hour, or use the link from an email you already received.', errLink:'The login link did not work or has expired. Send a new email.', waitSend:s=>`Wait ${s} more seconds before sending another email.`, linkOk:'Logged in.',
     installHint:'To add this to your home screen, use the browser menu: "Add to Home screen" or "Install app". On iPhone use Share, then "Add to Home Screen".',
@@ -381,6 +398,13 @@ const localApi = {
     if (e.file) exp.photo = await compress(e.file, false);
     g.expenses.push(exp); save();
   },
+  async updateExpense(gid, id, e){
+    const x = S.groups.find(g => g.id === gid).expenses.find(y => y.id === id);
+    x.desc = e.desc; x.amount = e.amount; x.payer = e.payer; x.shares = e.shares;
+    if (e.splits) x.splits = e.splits; else delete x.splits;
+    if (e.file) x.photo = await compress(e.file, false);
+    save();
+  },
   async deleteExpense(gid, id){ const g = S.groups.find(x => x.id === gid); g.expenses = g.expenses.filter(x => x.id !== id); save(); },
   async addPayment(gid, from, to, amount, date){ S.groups.find(x => x.id === gid).payments.push({id: uuid(), from, to, amount, date: date || isoToday()}); save(); },
   async deletePayment(gid, id){ const g = S.groups.find(x => x.id === gid); g.payments = g.payments.filter(x => x.id !== id); save(); },
@@ -425,6 +449,20 @@ const cloudApi = {
       if (up.error) throw up.error;
     }
     await q(sb.from('expenses').insert({id, group_id: gid, description: e.desc, amount: e.amount, payer_member: e.payer, share_members: e.shares, split_amounts: e.splits || null, receipt_path: path}));
+  },
+  async updateExpense(gid, id, e){
+    const g = CD.groups.find(x => x.id === gid), old = g && g.expenses.find(x => x.id === id);
+    const row = {description: e.desc, amount: e.amount, payer_member: e.payer, share_members: e.shares, split_amounts: e.splits || null};
+    let path = null;
+    if (e.file) {
+      const blob = e.file instanceof Blob && e.file.type === 'image/jpeg' && e.file.compressed ? e.file : await compress(e.file, true);
+      path = `${gid}/${id}-${Date.now()}.jpg`;
+      const up = await sb.storage.from('receipts').upload(path, blob, {contentType: 'image/jpeg'});
+      if (up.error) throw up.error;
+      row.receipt_path = path;
+    }
+    await q(sb.from('expenses').update(row).eq('id', id));
+    if (path && old && old.photo) { try { await sb.storage.from('receipts').remove([old.photo]); } catch(_){} }
   },
   async deleteExpense(gid, id){
     const g = CD.groups.find(x => x.id === gid), e = g && g.expenses.find(x => x.id === id);
@@ -589,36 +627,37 @@ function groupView(t, g){
     return `<div class="mrow"><span class="av">${esc((m.name || '?')[0].toUpperCase())}</span><span class="mname">${esc(m.name)}</span><span class="pill ${cls}">${label} ${amt}</span></div>`;
   }).join('');
   const setHtml = sets.length
-    ? sets.map(s => `<div class="scard">
-        <div class="srow"><span>${t.payLine(esc(nameOf(g, s.from)), esc(nameOf(g, s.to)))}</span><span class="amt">${money(s.amount)}</span></div>
-        <div class="act"><button class="primary sm-btn pillbtn" data-act="paid" data-from="${s.from}" data-to="${s.to}" data-amount="${s.amount}">${t.paid}</button>
-        <a class="btn wa" href="${esc(waLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}" target="_blank" rel="noopener">${t.nudge} · ${t.waBtn}</a>
-        <a class="btn" href="${esc(smsLink('', t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount))))}">${t.nudge} · ${t.smsBtn}</a></div></div>`).join('')
+    ? sets.map(s => { const msg = t.setMsg(nameOf(g, s.from), nameOf(g, s.to), money(s.amount)); return `<div class="scard">
+        <div class="srow"><span class="sline">${t.payLine(esc(nameOf(g, s.from)), esc(nameOf(g, s.to)))}</span><span class="amt">${money(s.amount)}</span></div>
+        <div class="trio">
+          <button class="t-paid" data-act="paid" data-from="${s.from}" data-to="${s.to}" data-amount="${s.amount}">✓ ${t.paidShort}</button>
+          <a class="t-wa" href="${esc(waLink('', msg))}" target="_blank" rel="noopener" aria-label="${t.nudge} · ${t.waBtn}">${t.waBtn}</a>
+          <a class="t-sms" href="${esc(smsLink('', msg))}" aria-label="${t.nudge} · ${t.smsBtn}">${t.smsBtn}</a></div></div>`; }).join('')
     : `<p class="muted">${t.noSettle}</p>`;
   const sumLines = sets.map(x => `${nameOf(g, x.from)} → ${nameOf(g, x.to)}: ${money(x.amount)}`);
-  const groupWa = sets.length ? `<div class="act"><a class="btn wa" href="${esc(waLink('', t.groupMsg(g.name, sumLines)))}" target="_blank" rel="noopener">${t.waGroup}</a></div>` : '';
+  const groupWa = sets.length ? `<div class="act" style="margin-top:8px"><a class="btn wa" style="width:100%" href="${esc(waLink('', t.groupMsg(g.name, sumLines)))}" target="_blank" rel="noopener">${t.waGroup}</a></div>` : '';
   const allSettled = g.expenses.length && g.members.every(m => Math.abs(round(b[m.id])) < 0.005);
   const lastPay = g.payments.length ? g.payments[g.payments.length - 1].date : '';
   const settledNote = allSettled && lastPay ? `<p class="notice get">${t.settledOn(fmtDate(lastPay))}</p>` : '';
-  const exp = g.expenses.length
+  const expCards = manage => g.expenses.length
     ? g.expenses.slice().reverse().map(e => `<div class="xcard">
         <div class="xtop"><strong class="xdesc">${esc(e.desc)}</strong><span class="xamt">${money(e.amount)}</span></div>
         <div class="muted sm">${esc(nameOf(g, e.payer))} ${t.paidBy} · ${e.shares.length} ${t.sharedAmong}</div>
         ${e.splits ? `<div class="muted sm">${t.splitDetail}: ${e.shares.map(id => esc(nameOf(g, id)) + ' ' + money(e.splits[id] || 0)).join(' · ')}</div>` : ''}
-        <div class="act">${e.photo ? `<button class="ghost sm-btn pillbtn" data-act="photo" data-id="${e.id}">${S.openPhoto === e.id ? t.hideReceipt : t.viewReceipt}</button>` : ''}<button class="ghost sm-btn pillbtn" data-act="delExp" data-id="${e.id}">${t.delete}</button></div>
+        <div class="act">${e.photo ? `<button class="ghost sm-btn pillbtn" data-act="photo" data-id="${e.id}">${S.openPhoto === e.id ? t.hideReceipt : t.viewReceipt}</button>` : ''}${manage ? `<button class="ghost sm-btn pillbtn" data-act="editExp" data-id="${e.id}">${t.editBtn}</button><button class="ghost sm-btn pillbtn" data-act="delExp" data-id="${e.id}">${t.delete}</button>` : ''}</div>
         ${e.photo && S.openPhoto === e.id ? `<div data-photo-slot="${e.id}"></div>` : ''}</div>`).join('')
     : `<p class="muted">${t.noExp}</p>`;
   const checks = g.members.map(m => `<div class="shareRow"><label class="chip"><input type="checkbox" name="share" value="${m.id}" checked>${esc(m.name)}</label><input class="splitamt" type="number" step="0.01" min="0" name="amt_${m.id}" aria-label="${esc(m.name)}" inputmode="decimal"></div>`).join('');
   const meId = (g.members.find(m => m.mine) || g.members[0] || {}).id;
   const payerChips = g.members.map(m => `<label class="chip"><input type="radio" name="payer" value="${m.id}"${m.id === meId ? ' checked' : ''}>${esc(m.name)}</label>`).join('');
   const options = g.members.map(m => `<option value="${m.id}"${m.mine ? ' selected' : ''}>${esc(m.name)}</option>`).join('');
-  const hist = g.payments.length
+  const histCards = manage => g.payments.length
     ? g.payments.slice().reverse().map(p => `<div class="xcard"><div class="xtop"><strong>${t.gaveLine(esc(nameOf(g, p.from)), esc(nameOf(g, p.to)))}</strong><span class="xamt">${money(p.amount)}</span></div>
-        <div class="muted sm">${p.date ? fmtDate(p.date) : ''}</div><div class="act"><button class="ghost sm-btn pillbtn" data-act="delPay" data-id="${p.id}">${t.delete}</button></div></div>`).join('')
+        <div class="muted sm">${p.date ? fmtDate(p.date) : ''}</div>${manage ? `<div class="act"><button class="ghost sm-btn pillbtn" data-act="delPay" data-id="${p.id}">${t.delete}</button></div>` : ''}</div>`).join('')
     : `<p class="muted">${t.noPayments}</p>`;
   const memberRows = g.members.map(m => `<div class="mrow"><span class="av">${esc((m.name || '?')[0].toUpperCase())}</span><span class="mname">${esc(m.name)}</span>${CLOUD ? (m.claimed ? `<span class="muted sm">${t.inApp}</span>` : `<span class="sm">${t.inviteCode}: <span class="code">${esc(m.invite)}</span></span>`) : ''}</div>`).join('');
 
-  const expBody = `<div class="xlist">${exp}</div>`;
+  const expBody = `<div class="xlist">${expCards(true)}</div>`;
   const newExp = `<form id="fExp" class="stack" data-group="${g.id}">
       <label>${t.desc}<input name="desc" required></label>
       <label>${t.amount}<input name="amount" type="number" step="0.01" min="0.01" required inputmode="decimal"></label>
@@ -627,9 +666,9 @@ function groupView(t, g){
         <div class="chips" style="flex:1 1 100%"><label class="chip"><input type="radio" name="mode" value="equal" checked>${t.splitEqual}</label><label class="chip"><input type="radio" name="mode" value="custom">${t.splitCustom}</label></div>
         <div class="chips" style="flex:1 1 100%;align-items:center">${checks}<button type="button" class="ghost sm-btn pillbtn" data-act="shareAll">${t.shareAll}</button><button type="button" class="ghost sm-btn pillbtn" data-act="shareNone">${t.shareNone}</button></div><p class="muted sm shareRow" data-split-left role="status"></p></fieldset>
       <label>${t.receipt}<input name="photo" type="file" accept="image/*"></label>
-      <div><button class="primary">${t.add}</button></div>
+      <div class="inline" style="margin:0"><button class="primary">${t.add}</button><button type="button" class="ghost pillbtn" data-act="editExpCancel" data-edit-cancel hidden>${t.cancelBtn}</button></div>
     </form>`;
-  const payBody = `<div class="xlist">${hist}</div>
+  const payBody = `<div class="xlist">${histCards(true)}</div>
     <form id="fPay" class="stack" data-group="${g.id}" style="margin-top:12px">
       <div class="fields">
         <label>${t.payFrom}<select name="from">${options}</select></label>
@@ -656,11 +695,15 @@ function groupView(t, g){
     <div class="seg" role="tablist">
       <button role="tab" data-act="gtab" data-tab="bal" aria-selected="${tab === 'bal'}">${t.balances}</button>
       <button role="tab" data-act="gtab" data-tab="pay" aria-selected="${tab === 'pay'}">${t.settle}</button></div>
-    <section class="card pad panel">${tab === 'bal' ? `<div class="ledger">${bal}</div>` : `${settledNote}<div class="slist">${setHtml}</div>${groupWa}`}</section>
-    ${acc('expList', t.expenses, `${g.expenses.length} · ${money(total)}`, expBody, true)}
-    ${acc('newExp', t.addExpense, '', newExp, false)}
-    ${acc('payRec', t.recordPay, g.payments.length ? String(g.payments.length) : '', payBody, false)}
-    ${acc('members', t.membersTitle, String(g.members.length), memBody, false)}`;
+    ${tab === 'bal'
+      ? `<section class="card pad panel"><div class="ledger">${bal}</div>${settledNote}</section>
+         ${acc('vExp', t.expenses, `${g.expenses.length} · ${money(total)}`, `<div class="xlist">${expCards(false)}</div>`, true)}
+         ${acc('vPay', t.payHistory, g.payments.length ? String(g.payments.length) : '', `<div class="xlist">${histCards(false)}</div>`, true)}`
+      : `<section class="card pad panel"><div class="slist">${setHtml}</div>${groupWa}</section>
+         ${acc('expList', t.expenses, `${g.expenses.length} · ${money(total)}`, expBody, false)}
+         ${acc('newExp', t.addExpense, '', newExp, false)}
+         ${acc('payRec', t.recordPay, g.payments.length ? String(g.payments.length) : '', payBody, false)}
+         ${acc('members', t.membersTitle, String(g.members.length), memBody, false)}`}`;
 }
 
 function loansView(t){
@@ -818,6 +861,22 @@ document.addEventListener('click', e => {
   if (a === 'delGroup') { if (!confirm(t.confirmGroup)) return; run(async () => { await api.deleteGroup(el.dataset.id); S.view = 'groups'; S.groupId = null; save(); }); return; }
   if (a === 'menu') { const m = document.getElementById('acctMenu'); if (m) m.classList.toggle('open'); return; }
   if (a === 'acc') { const sec = el.closest('.acc'), o = !sec.classList.contains('open'); sec.classList.toggle('open', o); el.setAttribute('aria-expanded', String(o)); S.open = S.open || {}; S.open[el.dataset.key] = o; save(); return; }
+  if (a === 'editExp') {
+    const g = DATA.groups.find(x => x.id === gid), e = g && g.expenses.find(x => x.id === el.dataset.id); if (!e) return;
+    S.open = S.open || {}; S.open.newExp = true; save();
+    const kb = document.querySelector('[data-key=newExp]'), f = document.getElementById('fExp'); if (!kb || !f) return;
+    kb.closest('.acc').classList.add('open'); kb.setAttribute('aria-expanded', 'true');
+    f.dataset.edit = e.id; f.querySelector('[name=desc]').value = e.desc; f.querySelector('[name=amount]').value = e.amount;
+    const pr = f.querySelector(`[name=payer][value="${e.payer}"]`); if (pr) pr.checked = true;
+    f.querySelectorAll('[name=share]').forEach(c => { c.checked = e.shares.includes(c.value); });
+    const custom = !!e.splits; f.dataset.mode = custom ? 'custom' : 'equal';
+    f.querySelector(`[name=mode][value=${custom ? 'custom' : 'equal'}]`).checked = true;
+    f.querySelectorAll('.splitamt').forEach(i => { i.value = ''; });
+    if (custom) { e.shares.forEach(id => { const i = f.querySelector(`[name="amt_${id}"]`); if (i) i.value = e.splits[id] || 0; }); splitSync(f, false); }
+    f.querySelector('button.primary').textContent = t.saveBtn; f.querySelector('[data-edit-cancel]').hidden = false;
+    f.scrollIntoView({behavior: 'smooth', block: 'center'}); return;
+  }
+  if (a === 'editExpCancel') { render(); return; }
   if (a === 'gtab') { S.gTab = el.dataset.tab; save(); render(); return; }
   if (a === 'loanEdit') { EDIT_LOAN = el.dataset.id; render(); return; }
   if (a === 'loanEditCancel') { EDIT_LOAN = null; render(); return; }
@@ -885,7 +944,8 @@ document.addEventListener('submit', e => {
     }
     const file = d.get('photo');
     run(async () => {
-      try { await api.addExpense(f.dataset.group, {desc, amount, payer: String(d.get('payer')), shares, splits, file: file && file.size ? file : null}); }
+      try { const body = {desc, amount, payer: String(d.get('payer')), shares, splits, file: file && file.size ? file : null};
+        if (f.dataset.edit) await api.updateExpense(f.dataset.group, f.dataset.edit, body); else await api.addExpense(f.dataset.group, body); }
       catch(err){ if (err === undefined) { STATUS = t.errPhoto; return; } throw err; }
     });
     return;
